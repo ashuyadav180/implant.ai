@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+*.local.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+.vite/
+
+# Local research storage & databases (never commit real patient images)
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/meshes/*
+!storage/meshes/.gitkeep
+storage/reports/*
+!storage/reports/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Large local trained checkpoints (regenerate via ai_services/scripts/train_models.py)
+ai_services/weights/*.pt
+ai_services/weights/*.pkl
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

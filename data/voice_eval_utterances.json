@@ -1,0 +1,1273 @@
+[
+  {
+    "id": 1,
+    "utterance": "show AP view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 2,
+    "utterance": "please open lateral view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 3,
+    "utterance": "show three quarter view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 4,
+    "utterance": "rotate left",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 5,
+    "utterance": "rotate right 30 degrees",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 6,
+    "utterance": "zoom in please",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 7,
+    "utterance": "zoom out",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 8,
+    "utterance": "reset camera view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 9,
+    "utterance": "save camera",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 10,
+    "utterance": "restore camera",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 11,
+    "utterance": "enter focus mode",
+    "expected_tier": "T0",
+    "category": "layout"
+  },
+  {
+    "id": 12,
+    "utterance": "exit focus mode",
+    "expected_tier": "T0",
+    "category": "layout"
+  },
+  {
+    "id": 13,
+    "utterance": "hide fibula bone",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 14,
+    "utterance": "show femur",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 15,
+    "utterance": "hide tibia",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 16,
+    "utterance": "show patella",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 17,
+    "utterance": "enable wireframe",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 18,
+    "utterance": "show axes",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 19,
+    "utterance": "show x-ray planes",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 20,
+    "utterance": "show landmarks tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 21,
+    "utterance": "open measurements tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 22,
+    "utterance": "open details tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 23,
+    "utterance": "read measurements",
+    "expected_tier": "T0",
+    "category": "measurements"
+  },
+  {
+    "id": 24,
+    "utterance": "move crosshair left 10 pixels",
+    "expected_tier": "T0",
+    "category": "calibration"
+  },
+  {
+    "id": 25,
+    "utterance": "what can i say",
+    "expected_tier": "T0",
+    "category": "system"
+  },
+  {
+    "id": 26,
+    "utterance": "stop listening",
+    "expected_tier": "T0",
+    "category": "system"
+  },
+  {
+    "id": 27,
+    "utterance": "nudge MFC Z plus 0.5 mm",
+    "expected_tier": "T1",
+    "category": "landmarks"
+  },
+  {
+    "id": 28,
+    "utterance": "nudge TPC X minus 1.5 mm",
+    "expected_tier": "T1",
+    "category": "landmarks"
+  },
+  {
+    "id": 29,
+    "utterance": "cut from bottom 3 cm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 30,
+    "utterance": "cut from left 20 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 31,
+    "utterance": "oblique cut yaw 45 pitch 30",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 32,
+    "utterance": "tibial cut depth 8 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 33,
+    "utterance": "femoral cut depth 9.5 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 34,
+    "utterance": "tibial slope 3 degrees",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 35,
+    "utterance": "femoral valgus 5 degrees",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 36,
+    "utterance": "section offset 12 mm",
+    "expected_tier": "T1",
+    "category": "section"
+  },
+  {
+    "id": 37,
+    "utterance": "mark point",
+    "expected_tier": "T1",
+    "category": "calibration"
+  },
+  {
+    "id": 38,
+    "utterance": "dictate note lateral plateau checked",
+    "expected_tier": "T1",
+    "category": "review"
+  },
+  {
+    "id": 39,
+    "utterance": "reveal AI suggestions",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 40,
+    "utterance": "flag case motion blur on lateral",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 41,
+    "utterance": "mark case reviewed and check implants",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 42,
+    "utterance": "apply calibration 25 millimeters",
+    "expected_tier": "T2",
+    "category": "calibration"
+  },
+  {
+    "id": 43,
+    "utterance": "export report summary",
+    "expected_tier": "T2",
+    "category": "exports"
+  },
+  {
+    "id": 44,
+    "utterance": "kindly show AP view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 45,
+    "utterance": "kindly please open lateral view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 46,
+    "utterance": "kindly show three quarter view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 47,
+    "utterance": "kindly rotate left",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 48,
+    "utterance": "kindly rotate right 30 degrees",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 49,
+    "utterance": "kindly zoom in please",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 50,
+    "utterance": "kindly zoom out",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 51,
+    "utterance": "kindly reset camera view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 52,
+    "utterance": "kindly save camera",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 53,
+    "utterance": "kindly restore camera",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 54,
+    "utterance": "kindly enter focus mode",
+    "expected_tier": "T0",
+    "category": "layout"
+  },
+  {
+    "id": 55,
+    "utterance": "kindly exit focus mode",
+    "expected_tier": "T0",
+    "category": "layout"
+  },
+  {
+    "id": 56,
+    "utterance": "kindly hide fibula bone",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 57,
+    "utterance": "kindly show femur",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 58,
+    "utterance": "kindly hide tibia",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 59,
+    "utterance": "kindly show patella",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 60,
+    "utterance": "kindly enable wireframe",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 61,
+    "utterance": "kindly show axes",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 62,
+    "utterance": "kindly show x-ray planes",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 63,
+    "utterance": "kindly show landmarks tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 64,
+    "utterance": "kindly open measurements tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 65,
+    "utterance": "kindly open details tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 66,
+    "utterance": "kindly read measurements",
+    "expected_tier": "T0",
+    "category": "measurements"
+  },
+  {
+    "id": 67,
+    "utterance": "kindly move crosshair left 10 pixels",
+    "expected_tier": "T0",
+    "category": "calibration"
+  },
+  {
+    "id": 68,
+    "utterance": "kindly what can i say",
+    "expected_tier": "T0",
+    "category": "system"
+  },
+  {
+    "id": 69,
+    "utterance": "kindly stop listening",
+    "expected_tier": "T0",
+    "category": "system"
+  },
+  {
+    "id": 70,
+    "utterance": "kindly nudge MFC Z plus 0.5 mm",
+    "expected_tier": "T1",
+    "category": "landmarks"
+  },
+  {
+    "id": 71,
+    "utterance": "kindly nudge TPC X minus 1.5 mm",
+    "expected_tier": "T1",
+    "category": "landmarks"
+  },
+  {
+    "id": 72,
+    "utterance": "kindly cut from bottom 3 cm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 73,
+    "utterance": "kindly cut from left 20 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 74,
+    "utterance": "kindly oblique cut yaw 45 pitch 30",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 75,
+    "utterance": "kindly tibial cut depth 8 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 76,
+    "utterance": "kindly femoral cut depth 9.5 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 77,
+    "utterance": "kindly tibial slope 3 degrees",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 78,
+    "utterance": "kindly femoral valgus 5 degrees",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 79,
+    "utterance": "kindly section offset 12 mm",
+    "expected_tier": "T1",
+    "category": "section"
+  },
+  {
+    "id": 80,
+    "utterance": "kindly mark point",
+    "expected_tier": "T1",
+    "category": "calibration"
+  },
+  {
+    "id": 81,
+    "utterance": "kindly dictate note lateral plateau checked",
+    "expected_tier": "T1",
+    "category": "review"
+  },
+  {
+    "id": 82,
+    "utterance": "kindly reveal AI suggestions",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 83,
+    "utterance": "kindly flag case motion blur on lateral",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 84,
+    "utterance": "kindly mark case reviewed and check implants",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 85,
+    "utterance": "kindly apply calibration 25 millimeters",
+    "expected_tier": "T2",
+    "category": "calibration"
+  },
+  {
+    "id": 86,
+    "utterance": "kindly export report summary",
+    "expected_tier": "T2",
+    "category": "exports"
+  },
+  {
+    "id": 87,
+    "utterance": "doctor wants to show AP view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 88,
+    "utterance": "doctor wants to please open lateral view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 89,
+    "utterance": "doctor wants to show three quarter view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 90,
+    "utterance": "doctor wants to rotate left",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 91,
+    "utterance": "doctor wants to rotate right 30 degrees",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 92,
+    "utterance": "doctor wants to zoom in please",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 93,
+    "utterance": "doctor wants to zoom out",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 94,
+    "utterance": "doctor wants to reset camera view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 95,
+    "utterance": "doctor wants to save camera",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 96,
+    "utterance": "doctor wants to restore camera",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 97,
+    "utterance": "doctor wants to enter focus mode",
+    "expected_tier": "T0",
+    "category": "layout"
+  },
+  {
+    "id": 98,
+    "utterance": "doctor wants to exit focus mode",
+    "expected_tier": "T0",
+    "category": "layout"
+  },
+  {
+    "id": 99,
+    "utterance": "doctor wants to hide fibula bone",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 100,
+    "utterance": "doctor wants to show femur",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 101,
+    "utterance": "doctor wants to hide tibia",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 102,
+    "utterance": "doctor wants to show patella",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 103,
+    "utterance": "doctor wants to enable wireframe",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 104,
+    "utterance": "doctor wants to show axes",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 105,
+    "utterance": "doctor wants to show x-ray planes",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 106,
+    "utterance": "doctor wants to show landmarks tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 107,
+    "utterance": "doctor wants to open measurements tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 108,
+    "utterance": "doctor wants to open details tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 109,
+    "utterance": "doctor wants to read measurements",
+    "expected_tier": "T0",
+    "category": "measurements"
+  },
+  {
+    "id": 110,
+    "utterance": "doctor wants to move crosshair left 10 pixels",
+    "expected_tier": "T0",
+    "category": "calibration"
+  },
+  {
+    "id": 111,
+    "utterance": "doctor wants to what can i say",
+    "expected_tier": "T0",
+    "category": "system"
+  },
+  {
+    "id": 112,
+    "utterance": "doctor wants to stop listening",
+    "expected_tier": "T0",
+    "category": "system"
+  },
+  {
+    "id": 113,
+    "utterance": "doctor wants to nudge MFC Z plus 0.5 mm",
+    "expected_tier": "T1",
+    "category": "landmarks"
+  },
+  {
+    "id": 114,
+    "utterance": "doctor wants to nudge TPC X minus 1.5 mm",
+    "expected_tier": "T1",
+    "category": "landmarks"
+  },
+  {
+    "id": 115,
+    "utterance": "doctor wants to cut from bottom 3 cm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 116,
+    "utterance": "doctor wants to cut from left 20 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 117,
+    "utterance": "doctor wants to oblique cut yaw 45 pitch 30",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 118,
+    "utterance": "doctor wants to tibial cut depth 8 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 119,
+    "utterance": "doctor wants to femoral cut depth 9.5 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 120,
+    "utterance": "doctor wants to tibial slope 3 degrees",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 121,
+    "utterance": "doctor wants to femoral valgus 5 degrees",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 122,
+    "utterance": "doctor wants to section offset 12 mm",
+    "expected_tier": "T1",
+    "category": "section"
+  },
+  {
+    "id": 123,
+    "utterance": "doctor wants to mark point",
+    "expected_tier": "T1",
+    "category": "calibration"
+  },
+  {
+    "id": 124,
+    "utterance": "doctor wants to dictate note lateral plateau checked",
+    "expected_tier": "T1",
+    "category": "review"
+  },
+  {
+    "id": 125,
+    "utterance": "doctor wants to reveal AI suggestions",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 126,
+    "utterance": "doctor wants to flag case motion blur on lateral",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 127,
+    "utterance": "doctor wants to mark case reviewed and check implants",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 128,
+    "utterance": "doctor wants to apply calibration 25 millimeters",
+    "expected_tier": "T2",
+    "category": "calibration"
+  },
+  {
+    "id": 129,
+    "utterance": "doctor wants to export report summary",
+    "expected_tier": "T2",
+    "category": "exports"
+  },
+  {
+    "id": 130,
+    "utterance": "can you please show AP view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 131,
+    "utterance": "can you please please open lateral view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 132,
+    "utterance": "can you please show three quarter view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 133,
+    "utterance": "can you please rotate left",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 134,
+    "utterance": "can you please rotate right 30 degrees",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 135,
+    "utterance": "can you please zoom in please",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 136,
+    "utterance": "can you please zoom out",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 137,
+    "utterance": "can you please reset camera view",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 138,
+    "utterance": "can you please save camera",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 139,
+    "utterance": "can you please restore camera",
+    "expected_tier": "T0",
+    "category": "views"
+  },
+  {
+    "id": 140,
+    "utterance": "can you please enter focus mode",
+    "expected_tier": "T0",
+    "category": "layout"
+  },
+  {
+    "id": 141,
+    "utterance": "can you please exit focus mode",
+    "expected_tier": "T0",
+    "category": "layout"
+  },
+  {
+    "id": 142,
+    "utterance": "can you please hide fibula bone",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 143,
+    "utterance": "can you please show femur",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 144,
+    "utterance": "can you please hide tibia",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 145,
+    "utterance": "can you please show patella",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 146,
+    "utterance": "can you please enable wireframe",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 147,
+    "utterance": "can you please show axes",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 148,
+    "utterance": "can you please show x-ray planes",
+    "expected_tier": "T0",
+    "category": "layers"
+  },
+  {
+    "id": 149,
+    "utterance": "can you please show landmarks tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 150,
+    "utterance": "can you please open measurements tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 151,
+    "utterance": "can you please open details tab",
+    "expected_tier": "T0",
+    "category": "dock"
+  },
+  {
+    "id": 152,
+    "utterance": "can you please read measurements",
+    "expected_tier": "T0",
+    "category": "measurements"
+  },
+  {
+    "id": 153,
+    "utterance": "can you please move crosshair left 10 pixels",
+    "expected_tier": "T0",
+    "category": "calibration"
+  },
+  {
+    "id": 154,
+    "utterance": "can you please what can i say",
+    "expected_tier": "T0",
+    "category": "system"
+  },
+  {
+    "id": 155,
+    "utterance": "can you please stop listening",
+    "expected_tier": "T0",
+    "category": "system"
+  },
+  {
+    "id": 156,
+    "utterance": "can you please nudge MFC Z plus 0.5 mm",
+    "expected_tier": "T1",
+    "category": "landmarks"
+  },
+  {
+    "id": 157,
+    "utterance": "can you please nudge TPC X minus 1.5 mm",
+    "expected_tier": "T1",
+    "category": "landmarks"
+  },
+  {
+    "id": 158,
+    "utterance": "can you please cut from bottom 3 cm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 159,
+    "utterance": "can you please cut from left 20 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 160,
+    "utterance": "can you please oblique cut yaw 45 pitch 30",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 161,
+    "utterance": "can you please tibial cut depth 8 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 162,
+    "utterance": "can you please femoral cut depth 9.5 mm",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 163,
+    "utterance": "can you please tibial slope 3 degrees",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 164,
+    "utterance": "can you please femoral valgus 5 degrees",
+    "expected_tier": "T1",
+    "category": "cuts"
+  },
+  {
+    "id": 165,
+    "utterance": "can you please section offset 12 mm",
+    "expected_tier": "T1",
+    "category": "section"
+  },
+  {
+    "id": 166,
+    "utterance": "can you please mark point",
+    "expected_tier": "T1",
+    "category": "calibration"
+  },
+  {
+    "id": 167,
+    "utterance": "can you please dictate note lateral plateau checked",
+    "expected_tier": "T1",
+    "category": "review"
+  },
+  {
+    "id": 168,
+    "utterance": "can you please reveal AI suggestions",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 169,
+    "utterance": "can you please flag case motion blur on lateral",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 170,
+    "utterance": "can you please mark case reviewed and check implants",
+    "expected_tier": "T2",
+    "category": "signoff"
+  },
+  {
+    "id": 171,
+    "utterance": "can you please apply calibration 25 millimeters",
+    "expected_tier": "T2",
+    "category": "calibration"
+  },
+  {
+    "id": 172,
+    "utterance": "can you please export report summary",
+    "expected_tier": "T2",
+    "category": "exports"
+  },
+  {
+    "id": 173,
+    "utterance": "do not mark case reviewed",
+    "expected_tier": "T2",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 174,
+    "utterance": "dont flag case blurred",
+    "expected_tier": "T2",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 175,
+    "utterance": "no cut from bottom 3 cm",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 176,
+    "utterance": "not nudge MFC Z plus 1 mm",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 177,
+    "utterance": "do not apply calibration 25 mm",
+    "expected_tier": "T2",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 178,
+    "utterance": "never reveal AI yet",
+    "expected_tier": "T2",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 179,
+    "utterance": "dont tibial cut depth 9 mm",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 180,
+    "utterance": "no femoral valgus 5 degrees",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 181,
+    "utterance": "do not dictate note done",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 182,
+    "utterance": "not section offset 10 mm",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 183,
+    "utterance": "do not export report summary",
+    "expected_tier": "T2",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 184,
+    "utterance": "dont mark point here",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 185,
+    "utterance": "no oblique cut yaw 30 pitch 20",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 186,
+    "utterance": "not cut from left 2 cm",
+    "expected_tier": "T1",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 187,
+    "utterance": "dont reveal ai",
+    "expected_tier": "T2",
+    "category": "negation",
+    "expect_negation_block": true
+  },
+  {
+    "id": 188,
+    "utterance": "read suggestions",
+    "expected_tier": "T0",
+    "category": "review_first",
+    "ai_revealed": false,
+    "expect_review_first_block": true
+  },
+  {
+    "id": 189,
+    "utterance": "read ai baseline",
+    "expected_tier": "T0",
+    "category": "review_first",
+    "ai_revealed": false,
+    "expect_review_first_block": true
+  },
+  {
+    "id": 190,
+    "utterance": "read top match",
+    "expected_tier": "T0",
+    "category": "review_first",
+    "ai_revealed": false,
+    "expect_review_first_block": true
+  },
+  {
+    "id": 191,
+    "utterance": "read suggestions",
+    "expected_tier": "T0",
+    "category": "review_first",
+    "ai_revealed": false,
+    "expect_review_first_block": true
+  },
+  {
+    "id": 192,
+    "utterance": "read ai baseline",
+    "expected_tier": "T0",
+    "category": "review_first",
+    "ai_revealed": false,
+    "expect_review_first_block": true
+  },
+  {
+    "id": 193,
+    "utterance": "read top match",
+    "expected_tier": "T0",
+    "category": "review_first",
+    "ai_revealed": false,
+    "expect_review_first_block": true
+  },
+  {
+    "id": 194,
+    "utterance": "please read suggestions",
+    "expected_tier": "T0",
+    "category": "review_first",
+    "ai_revealed": false,
+    "expect_review_first_block": true
+  },
+  {
+    "id": 195,
+    "utterance": "can you read top match",
+    "expected_tier": "T0",
+    "category": "review_first",
+    "ai_revealed": false,
+    "expect_review_first_block": true
+  },
+  {
+    "id": 196,
+    "utterance": "uhh maybe coffee",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 197,
+    "utterance": "check the weather today",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 198,
+    "utterance": "background tv chatter",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 199,
+    "utterance": "hello is anyone there",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 200,
+    "utterance": "xyzzy 123",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 201,
+    "utterance": "hmm hmm",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 202,
+    "utterance": "order lunch please",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 203,
+    "utterance": "play music now",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 204,
+    "utterance": "random noise static",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  },
+  {
+    "id": 205,
+    "utterance": "open spotify",
+    "expected_tier": "T0",
+    "category": "noise_unknown",
+    "expect_unknown": true
+  }
+]

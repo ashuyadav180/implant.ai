@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0.0",
+  "landmark_perturbation_mm": {
+    "name": "Landmark Perturbation Radius",
+    "value": null,
+    "unit": "mm",
+    "source": "",
+    "status": "to be confirmed by clinician"
+  },
+  "uncertainty_thresholds": {
+    "qc_score_min": {
+      "name": "Minimum Radiograph QC Score",
+      "value": null,
+      "unit": "score (0-1)",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    },
+    "registration_residual_max": {
+      "name": "Maximum 2D/3D Registration Residual",
+      "value": null,
+      "unit": "scalar residual",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    },
+    "landmark_confidence_min": {
+      "name": "Minimum Landmark Detection Confidence",
+      "value": null,
+      "unit": "score (0-1)",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    },
+    "ap_lat_disagreement_max_mm": {
+      "name": "Maximum AP vs Lateral Joint-Line Disagreement",
+      "value": null,
+      "unit": "mm",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    },
+    "reprojection_error_max_mm": {
+      "name": "Maximum 2D/3D Reprojection Error",
+      "value": null,
+      "unit": "mm",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    }
+  },
+  "planning_parameters": {
+    "distal_femoral_resection_mm": {
+      "name": "Distal Femoral Resection Depth",
+      "value": null,
+      "unit": "mm",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    },
+    "proximal_tibial_resection_mm": {
+      "name": "Proximal Tibial Resection Depth",
+      "value": null,
+      "unit": "mm",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    },
+    "posterior_tibial_slope_deg": {
+      "name": "Posterior Tibial Slope",
+      "value": null,
+      "unit": "°",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    },
+    "rule_id": {
+      "name": "Clinician Planning Rule ID",
+      "value": null,
+      "unit": "id",
+      "source": "",
+      "status": "to be confirmed by clinician"
+    },
+    "illustrative_preview_bounds": {
+      "status": "software_preview_bound_only",
+      "note": "Software UI preview limits only — NOT clinically validated cut bounds.",
+      "femoral_depth_mm": {"min": 0.0, "max": 15.0, "default": 9.0, "unit": "mm"},
+      "tibial_depth_mm": {"min": 0.0, "max": 15.0, "default": 8.0, "unit": "mm"},
+      "femoral_valgus_deg": {"min": 0.0, "max": 9.0, "default": 5.0, "unit": "°"},
+      "tibial_slope_deg": {"min": 0.0, "max": 10.0, "default": 3.0, "unit": "°"},
+      "preview_opacity": {"min": 0.1, "max": 0.9, "default": 0.35, "unit": "scalar"}
+    }
+  },
+  "measurement_definitions": {
+    "KNEE_ALIGNMENT": {
+      "label": "Knee Alignment",
+      "definition": "Coronal-plane (X-Z in Standard RAS) angle between distal femoral shaft axis (FDC→FSP) and proximal tibial shaft axis (TPC→TSD).",
+      "axis_convention": "Short-knee anatomical shaft axes in Standard RAS (+X Right, +Y Anterior, +Z Superior); mechanical hip-knee-ankle (HKA) angle requires full-length standing hip-to-ankle imaging — to be confirmed.",
+      "varus_valgus_convention": "Varus/valgus sign convention relative to medial/lateral condyle side — to be confirmed by clinician.",
+      "coordinate_frame": "Standard RAS (+X Right, +Y Anterior, +Z Superior, mm)",
+      "method_version": "OI-GEO-001@1.1.0",
+      "requires_full_length_imaging": true,
+      "unit": "°",
+      "status": "to be confirmed"
+    },
+    "FEMUR_DEPTH": {
+      "label": "Femur Depth (AP)",
+      "definition": "Anteroposterior condylar depth measured from Anterior Femoral Cortex (AFC) to Posterior Medial Condyle (PMC) along the Anterior (+Y) axis in Standard RAS.",
+      "axis_convention": "Sagittal Y-span |AFC.y − PMC.y| across anterior trochlear cortex to posterior condyle in axial/sagittal projection — to be confirmed.",
+      "varus_valgus_convention": "N/A (linear dimension)",
+      "coordinate_frame": "Standard RAS (+X Right, +Y Anterior, +Z Superior, mm)",
+      "method_version": "OI-GEO-001@1.1.0",
+      "unit": "mm",
+      "status": "to be confirmed"
+    },
+    "FEMUR_WIDTH": {
+      "label": "Femur Width (ML)",
+      "definition": "Mediolateral transepicondylar/condylar width measured between Medial Femoral Condyle (MFC) and Lateral Femoral Condyle (LFC) along X in Standard RAS.",
+      "axis_convention": "Coronal/axial ML span ||MFC − LFC|| across medial/lateral condylar prominences — to be confirmed.",
+      "varus_valgus_convention": "N/A (linear dimension)",
+      "coordinate_frame": "Standard RAS (+X Right, +Y Anterior, +Z Superior, mm)",
+      "method_version": "OI-GEO-001@1.1.0",
+      "unit": "mm",
+      "status": "to be confirmed"
+    },
+    "TIBIA_WIDTH": {
+      "label": "Tibia Width (ML)",
+      "definition": "Mediolateral proximal tibial plateau width between Medial Tibial Plateau (MTP) and Lateral Tibial Plateau (LTP) margins in Standard RAS.",
+      "axis_convention": "Coronal X-span ||MTP − LTP|| at proximal tibial subchondral plateau rim — to be confirmed.",
+      "varus_valgus_convention": "N/A (linear dimension)",
+      "coordinate_frame": "Standard RAS (+X Right, +Y Anterior, +Z Superior, mm)",
+      "method_version": "OI-GEO-001@1.1.0",
+      "unit": "mm",
+      "status": "to be confirmed"
+    },
+    "JOINT_SPACE": {
+      "label": "Joint Space Estimate",
+      "definition": "Superior–inferior (Z) central joint-line gap between Femoral Distal Center (FDC) and Tibial Plateau Center (TPC) in Standard RAS.",
+      "axis_convention": "Central Z-separation |FDC.z − TPC.z|; separate medial and lateral compartment minimum JSW require weight-bearing AP view verification — to be confirmed.",
+      "varus_valgus_convention": "N/A (linear dimension)",
+      "coordinate_frame": "Standard RAS (+X Right, +Y Anterior, +Z Superior, mm)",
+      "method_version": "OI-GEO-001@1.1.0",
+      "compartments_note": "Midpoint central estimate (separate medial/lateral compartment JSW require weight-bearing AP view).",
+      "unit": "mm",
+      "status": "to be confirmed"
+    },
+    "LDFA": {
+      "label": "Lateral Distal Femoral Angle (LDFA)",
+      "definition": "Coronal (X-Z) lateral angle between anatomical femoral shaft axis (FSP–FDC) and distal condylar tangent (MFC–LFC).",
+      "axis_convention": "Anatomical (short-knee shaft) reference axis rather than mechanical hip-center axis unless full-length imaging is supplied — to be confirmed.",
+      "varus_valgus_convention": "Lateral/medial orientation convention — to be confirmed by clinician.",
+      "coordinate_frame": "Standard RAS (+X Right, +Y Anterior, +Z Superior, mm)",
+      "method_version": "OI-GEO-001@1.1.0",
+      "unit": "°",
+      "status": "to be confirmed"
+    },
+    "MPTA": {
+      "label": "Medial Proximal Tibial Angle (MPTA)",
+      "definition": "Coronal (X-Z) medial angle between anatomical tibial shaft axis (TPC–TSD) and proximal tibial plateau tangent (MTP–LTP).",
+      "axis_convention": "Proximal tibial plateau tangent relative to anatomical tibial shaft — to be confirmed.",
+      "varus_valgus_convention": "Medial/lateral orientation convention — to be confirmed by clinician.",
+      "coordinate_frame": "Standard RAS (+X Right, +Y Anterior, +Z Superior, mm)",
+      "method_version": "OI-GEO-001@1.1.0",
+      "unit": "°",
+      "status": "to be confirmed"
+    }
+  },
+  "reference_ranges": {
+    "KNEE_ALIGNMENT": {"measure": "Knee Alignment", "low": null, "high": null, "unit": "°", "source": "", "status": "to be confirmed by clinician"},
+    "FEMUR_DEPTH": {"measure": "Femur Depth (AP)", "low": null, "high": null, "unit": "mm", "source": "", "status": "to be confirmed by clinician"},
+    "FEMUR_WIDTH": {"measure": "Femur Width (ML)", "low": null, "high": null, "unit": "mm", "source": "", "status": "to be confirmed by clinician"},
+    "TIBIA_WIDTH": {"measure": "Tibia Width (ML)", "low": null, "high": null, "unit": "mm", "source": "", "status": "to be confirmed by clinician"},
+    "JOINT_SPACE": {"measure": "Joint Space Estimate", "low": null, "high": null, "unit": "mm", "source": "", "status": "to be confirmed by clinician"},
+    "LDFA": {"measure": "LDFA", "low": null, "high": null, "unit": "°", "source": "", "status": "to be confirmed by clinician"},
+    "MPTA": {"measure": "MPTA", "low": null, "high": null, "unit": "°", "source": "", "status": "to be confirmed by clinician"}
+  },
+  "orthopaedic_voice_terms": [
+    "LDFA", "MPTA", "tibial slope", "femoral condyle", "section plane",
+    "reprojection residual", "Standard RAS", "femur", "tibia", "patella", "fibula",
+    "FSP", "FDC", "MFC", "LFC", "AFC", "PMC", "TPC", "MTP", "LTP", "TSD",
+    "AP view", "lateral view", "three-quarter view", "knee alignment", "joint space",
+    "review first", "reveal AI", "mark reviewed", "flag issue", "calibrate two point"
+  ]
+}

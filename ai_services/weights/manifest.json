@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-18T10:07:17Z",
+  "models": {
+    "OI-SEG-001": {
+      "file": "oi_seg_resnet34_unet.pt",
+      "checksum": "sha256:ddfd688b6eddfde118954a82",
+      "architecture": "ResNet34-UNet (ImageNet pretrained encoder)",
+      "holdout_synthetic_dice": 0.9687
+    },
+    "OI-SEG-BENCH-001": {
+      "file": "oi_seg_unetpp.pt",
+      "checksum": "sha256:dcb27938adb0f0a4303d15fe",
+      "architecture": "UNet++ (dense skip pathways)",
+      "holdout_synthetic_dice": 0.9696
+    },
+    "OI-LMK-001": {
+      "file": "oi_lmk_hrnet_w32.pt",
+      "checksum": "sha256:e59e08d9772d715162a1b834",
+      "architecture": "HRNet-W32 + ResNet18 Heatmap Regression",
+      "holdout_synthetic_norm_l1": 0.026
+    },
+    "OI-CT-001": {
+      "file": "oi_ct_nnunet3d.pt",
+      "checksum": "sha256:80da87aa4017c21f4c75366f",
+      "architecture": "3D nnU-Net volumetric segmentation"
+    },
+    "OI-REC-001": {
+      "file": "oi_rec_ensemble.pkl",
+      "checksum": "sha256:af4984e26309caa955edcbd3",
+      "architecture": "XGBoost + LogisticRegression + LinearRegression"
+    },
+    "OI-POSE-001": {
+      "file": "pose_landmarker_lite.task",
+      "checksum": "sha256:59929e1d1ee95287735ddd83",
+      "architecture": "Google MediaPipe PoseLandmarker BlazePose Lite"
+    }
+  },
+  "training_elapsed_sec": 23.12
+}
