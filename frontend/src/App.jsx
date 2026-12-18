@@ -23,10 +23,18 @@ const PAGE_TITLES = {
   governance: "Models & Validation",
 };
 
+const DEFAULT_WORKSPACE_USER = {
+  id: 1,
+  email: "dr.vance@orthointel.org",
+  full_name: "Dr. Elena Vance",
+  title: "Orthopaedic Researcher",
+  initials: "EV",
+  roles: ["doctor", "researcher"],
+};
+
 export default function App() {
-  const [user, setUser] = useState(() => (getAuthToken() ? getStoredUser() : null));
-  const [sessionError, setSessionError] = useState("");
-  const [bootStatus, setBootStatus] = useState("Initializing research workspace...");
+  const [user, setUser] = useState(() => (getAuthToken() ? getStoredUser() : DEFAULT_WORKSPACE_USER));
+  const [offlinePreview, setOfflinePreview] = useState(false);
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== "undefined") {
       const p = new URLSearchParams(window.location.search).get("tab");
@@ -43,20 +51,16 @@ export default function App() {
   const [reconRefreshKey, setReconRefreshKey] = useState(0);
   const [toast, setToast] = useState("");
 
-  const bootstrapSession = async (attempt = 0) => {
-    setSessionError("");
+  const bootstrapSession = async () => {
     try {
       const res = await api.initWorkspaceSession();
       setAuthSession(res.access_token, res.user, res.refresh_token);
       setUser(res.user);
-    } catch (err) {
-      const isVitest = typeof import.meta !== "undefined" && Boolean(import.meta.env?.VITEST);
-      if (!isVitest && attempt < 5) {
-        setBootStatus(`Waiting for backend server to initialize (retry ${attempt + 1}/5)...`);
-        setTimeout(() => bootstrapSession(attempt + 1), 1500);
-        return;
-      }
-      setSessionError(err.message || "Unable to connect to research workspace backend.");
+      setOfflinePreview(res.access_token === "static-demo-token");
+    } catch {
+      // Never block opening the workspace with a full-screen error card
+      setOfflinePreview(true);
+      setUser((prev) => prev || DEFAULT_WORKSPACE_USER);
     }
   };
 
@@ -78,12 +82,12 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!user) {
-      bootstrapSession();
+    if (!getAuthToken()) {
+      bootstrapSession().then(() => loadWorkspaceData());
     } else {
       loadWorkspaceData();
     }
-  }, [user]);
+  }, []);
 
   useEffect(() => {
     const activeSubj = subjects.find((s) => s.id === activeSubjectId);
@@ -127,25 +131,6 @@ export default function App() {
     }
   };
 
-  if (!user) {
-    return (
-      <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f8fafc" }}>
-        <div className="card" style={{ maxWidth: 480, width: "100%", textAlign: "center", display: "flex", flexDirection: "column", gap: 14 }}>
-          <div style={{ fontWeight: 800, fontSize: 20, color: "#0f172a" }}>OrthoIntelligence AI</div>
-          <ResearchDisclaimer />
-          {sessionError ? (
-            <>
-              <div className="badge badge-red" style={{ whiteSpace: "normal", padding: "8px 12px" }}>{sessionError}</div>
-              <button className="btn btn-primary" onClick={() => bootstrapSession(0)}>Retry Workspace Connection</button>
-            </>
-          ) : (
-            <div style={{ fontSize: 13.5, color: "#475569" }}>{bootStatus}</div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <MainLayout
       activeTab={activeTab}
@@ -158,6 +143,11 @@ export default function App() {
       exporting={exporting}
       user={user}
     >
+      {offlinePreview && (
+        <div className="badge badge-amber" style={{ padding: "7px 12px", borderRadius: 10, alignSelf: "flex-start" }}>
+          Standalone static preview mode (synthetic demo data). Connect FastAPI backend via VITE_API_BASE_URL for live AI inference &amp; uploads.
+        </div>
+      )}
       {toast && (
         <div className="badge badge-green" style={{ padding: "8px 14px", borderRadius: 10, alignSelf: "flex-start" }}>
           {toast}

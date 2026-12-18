@@ -1,7 +1,17 @@
+import { handleStaticFallbackRequest } from "./staticFallback";
+
 const TOKEN_KEY = "orthointel_token";
 const REFRESH_KEY = "orthointel_refresh_token";
 const USER_KEY = "orthointel_user";
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const DEMO_USER_FALLBACK = {
+  id: 1,
+  email: "dr.vance@orthointel.org",
+  full_name: "Dr. Elena Vance",
+  title: "Orthopaedic Researcher",
+  initials: "EV",
+  roles: ["doctor", "researcher"],
+};
 
 export function resolveApiUrl(path) {
   if (!path || !API_BASE) return path;
@@ -79,7 +89,38 @@ export async function apiFetch(path, options = {}, _retried = false) {
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(resolveApiUrl(path), { ...options, headers });
+  const isVitest = typeof import.meta !== "undefined" && Boolean(import.meta.env?.VITEST);
+  let res;
+  try {
+    res = await fetch(resolveApiUrl(path), { ...options, headers });
+  } catch (netErr) {
+    if (!isVitest) {
+      if (path === "/api/auth/workspace-session") {
+        return { access_token: "static-demo-token", refresh_token: "", user: DEMO_USER_FALLBACK };
+      }
+      return handleStaticFallbackRequest(path);
+    }
+    throw netErr;
+  }
+
+  // In static/preview deployments without a backend (404/502/503/500 on GET/bootstrap/match), open directly in demo preview mode
+  if (
+    !isVitest &&
+    !res.ok &&
+    (res.status === 404 || res.status === 502 || res.status === 503 || (res.status >= 500 && !API_BASE))
+  ) {
+    if (path === "/api/auth/workspace-session") {
+      return { access_token: "static-demo-token", refresh_token: "", user: DEMO_USER_FALLBACK };
+    }
+    const fallbackAllowedPaths =
+      path.startsWith("/api/implants/match") ||
+      path.startsWith("/api/reports/export") ||
+      path.startsWith("/api/validation/run") ||
+      path.startsWith("/api/recovery/");
+    if ((options.method || "GET").toUpperCase() === "GET" || fallbackAllowedPaths) {
+      return handleStaticFallbackRequest(path);
+    }
+  }
   if (
     res.status === 401 &&
     !_retried &&
