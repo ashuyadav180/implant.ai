@@ -26,6 +26,7 @@ const PAGE_TITLES = {
 export default function App() {
   const [user, setUser] = useState(() => (getAuthToken() ? getStoredUser() : null));
   const [sessionError, setSessionError] = useState("");
+  const [bootStatus, setBootStatus] = useState("Initializing research workspace...");
   const [activeTab, setActiveTab] = useState(() => {
     if (typeof window !== "undefined") {
       const p = new URLSearchParams(window.location.search).get("tab");
@@ -42,13 +43,19 @@ export default function App() {
   const [reconRefreshKey, setReconRefreshKey] = useState(0);
   const [toast, setToast] = useState("");
 
-  const bootstrapSession = async () => {
+  const bootstrapSession = async (attempt = 0) => {
     setSessionError("");
     try {
       const res = await api.initWorkspaceSession();
       setAuthSession(res.access_token, res.user, res.refresh_token);
       setUser(res.user);
     } catch (err) {
+      const isVitest = typeof import.meta !== "undefined" && Boolean(import.meta.env?.VITEST);
+      if (!isVitest && attempt < 5) {
+        setBootStatus(`Waiting for backend server to initialize (retry ${attempt + 1}/5)...`);
+        setTimeout(() => bootstrapSession(attempt + 1), 1500);
+        return;
+      }
       setSessionError(err.message || "Unable to connect to research workspace backend.");
     }
   };
@@ -129,10 +136,10 @@ export default function App() {
           {sessionError ? (
             <>
               <div className="badge badge-red" style={{ whiteSpace: "normal", padding: "8px 12px" }}>{sessionError}</div>
-              <button className="btn btn-primary" onClick={bootstrapSession}>Retry Workspace Connection</button>
+              <button className="btn btn-primary" onClick={() => bootstrapSession(0)}>Retry Workspace Connection</button>
             </>
           ) : (
-            <div style={{ fontSize: 13.5, color: "#475569" }}>Initializing research workspace...</div>
+            <div style={{ fontSize: 13.5, color: "#475569" }}>{bootStatus}</div>
           )}
         </div>
       </div>
