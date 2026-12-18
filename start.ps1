@@ -8,11 +8,15 @@ foreach ($port in @(8000, 5173)) {
         Select-Object -ExpandProperty OwningProcess -Unique |
         ForEach-Object {
             if ($_ -and $_ -ne 0) {
-                Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue
+                taskkill /PID $_ /T /F 2>$null | Out-Null
             }
         }
+    for ($w = 0; $w -lt 15; $w++) {
+        $still = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+        if (-not $still) { break }
+        Start-Sleep -Milliseconds 300
+    }
 }
-Start-Sleep -Milliseconds 400
 
 $BackendPy = Join-Path $Root "backend\.venv\Scripts\python.exe"
 if (-not (Test-Path $BackendPy)) {
