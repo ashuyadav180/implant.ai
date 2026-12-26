@@ -3,6 +3,8 @@ import { render, screen, waitFor, fireEvent, act } from "@testing-library/react"
 import App from "./App";
 import MainLayout from "./layouts/MainLayout";
 import Overview from "./pages/Overview";
+import XRayIntelligence from "./pages/XRayIntelligence";
+import SurgicalPlanningStudio from "./pages/SurgicalPlanningStudio";
 import ImplantSizing from "./pages/ImplantSizing";
 import MovementCheck from "./pages/MovementCheck";
 import RecoveryTrends from "./pages/RecoveryTrends";
@@ -32,6 +34,8 @@ vi.mock("recharts", () => ({
   ResponsiveContainer: ({ children }) => <div data-testid="chart-container">{children}</div>,
   ComposedChart: ({ children }) => <div>{children}</div>,
   LineChart: ({ children }) => <div>{children}</div>,
+  BarChart: ({ children }) => <div>{children}</div>,
+  Bar: () => null,
   Area: () => null,
   Line: () => null,
   Legend: () => null,
@@ -70,21 +74,22 @@ describe("OrthoIntelligence AI Frontend Pages", () => {
     await waitFor(() => expect(screen.getByText(/Welcome back, Dr\. Elena Vance/i)).toBeTruthy());
     expect(screen.getByTestId("research-disclaimer")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Sign In to Research Workspace/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /OrthoVoice 2\.0/i })).toBeNull();
   });
 
   it("renders MainLayout with persistent disclaimer, user tooltip, and case status pill", () => {
     render(
       <MainLayout
         activeTab="overview"
-        onSelectTab={() => {}}
+        onSelectTab={() => { }}
         pageTitle="Overview"
         subjects={[{ id: 1, subject_code: "Subject #0142", knee_side: "Left Knee", status: "Reviewed", is_locked: true }]}
         activeSubjectId={1}
-        onSelectSubject={() => {}}
-        onExportSummary={() => {}}
+        onSelectSubject={() => { }}
+        onExportSummary={() => { }}
         exporting={false}
         user={{ full_name: "Dr. Elena Vance", email: "dr.vance@orthointel.org", roles: ["doctor"] }}
-        onLogout={() => {}}
+        onLogout={() => { }}
       >
         <div>Workspace Child</div>
       </MainLayout>
@@ -107,11 +112,11 @@ describe("OrthoIntelligence AI Frontend Pages", () => {
           active_jobs: 0,
         }}
         subjects={[
-          { id: 1, subject_code: "Subject #0136", knee_side: "Left Knee", xray_quality_label: "Clear", recon_status: "Complete", status: "Reviewed (demo)" },
+          { id: 1, subject_code: "Subject #0136", knee_side: "Left Knee", xray_quality_label: "Clear", recon_status: "Complete", status: "Reviewed", is_synthetic: true },
         ]}
-        onNavigate={() => {}}
-        onSelectSubjectAndNavigate={() => {}}
-        onOpenUpload={() => {}}
+        onNavigate={() => { }}
+        onSelectSubjectAndNavigate={() => { }}
+        onOpenUpload={() => { }}
       />
     );
     expect(screen.getAllByText(/Synthetic demo data/i).length).toBeGreaterThanOrEqual(3);
@@ -154,7 +159,7 @@ describe("OrthoIntelligence AI Frontend Pages", () => {
     vi.spyOn(api, "getImplantCatalogue").mockResolvedValue([]);
     vi.spyOn(api, "getImplantHistory").mockResolvedValue([]);
 
-    render(<ImplantSizing subjectId={1} onRefreshSubjects={() => {}} />);
+    render(<ImplantSizing subjectId={1} onRefreshSubjects={() => { }} />);
     await waitFor(() => expect(screen.getAllByText("Closest match").length).toBeGreaterThanOrEqual(1));
     expect(screen.getByText("AP × ML (mm)")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Mark as reviewed/i })).toBeTruthy();
@@ -303,9 +308,9 @@ describe("OrthoIntelligence AI Frontend Pages", () => {
       <XRay3DKnee
         subjectId={1}
         userRole="doctor"
-        onOpenUpload={() => {}}
-        onProceedToImplants={() => {}}
-        onRefreshSubjects={() => {}}
+        onOpenUpload={() => { }}
+        onProceedToImplants={() => { }}
+        onRefreshSubjects={() => { }}
       />
     );
 
@@ -404,5 +409,68 @@ describe("OrthoIntelligence AI Frontend Pages", () => {
     await waitFor(() => expect(screen.getByRole("region", { name: /OrthoVoice 2\.0 Console/i })).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: /Open Command Reference/i }));
     await waitFor(() => expect(screen.getByText(/Registered Functions & Spoken Examples/i)).toBeTruthy());
+  });
+
+  it("renders XRayIntelligence and SurgicalPlanningStudio with research boundaries and interactive tabs", async () => {
+    vi.spyOn(api, "getLatestReconstruction").mockResolvedValue({ study: { id: 1 } });
+    vi.spyOn(api, "analyzeXrayIntelligence").mockResolvedValue({
+      view_classification: { predicted_view: "AP", confidence: 0.91, estimated_rotation_deg: 1.2 },
+      quality_check: { overall_status: "Passed with warnings", warnings: [{ view: "Global", message: "Calibration unconfirmed", affects: "mm scales" }] },
+      alignment: {
+        cpak: { cpak_type: "Type II", ahka_deg: 0.2, ahka_band: "Neutral", jlo_deg: 174.6, jlo_band: "Apex Distal" },
+        available_count: 8,
+        total_count: 16,
+        parameters: [
+          { code: "HKA", name: "Hip-Knee-Ankle Angle", value: null, unit: "deg", category: "Coronal Global", source: "Requires long leg" },
+          { code: "PREDICTED_AXIS", name: "Predicted Coronal Axis", value: 179.1, unit: "deg", category: "Coronal Global", source: "OI-GEO+" },
+        ],
+      },
+      osteoarthritis: {
+        kl_grade_estimate: 2,
+        kl_summary: "Mild compartment narrowing proxy",
+        compartment_pattern: "Medial predominant",
+        joint_space_narrowing: { medial_jsw_mm: 3.4, lateral_jsw_mm: 4.5 },
+        oarsi_subscores: { medial_jsn: 1, lateral_jsn: 0, osteophytes: 1, subchondral_sclerosis: 1 },
+        limitations: ["Synthetic demo only."],
+      },
+    });
+
+    const subjects = [{ id: 1, subject_code: "Subject #0142", knee_side: "Left Knee" }];
+    render(<XRayIntelligence subjects={subjects} activeSubjectId={1} onSelectSubject={() => {}} />);
+    await waitFor(() => expect(screen.getByText(/16-Parameter Alignment & Morphometry/i)).toBeTruthy());
+    expect(screen.getByText(/KL Grade 2 \/ 4/i)).toBeTruthy();
+    expect(screen.getByText(/Requires Long-Leg Film/i)).toBeTruthy();
+
+    vi.spyOn(api, "simulateDigitalTwin").mockResolvedValue({
+      pca_morphology: {
+        morphology_deviation_rms_mm: 1.42,
+        fitting_confidence: 0.88,
+        shape_modes: [{ mode: "PC1", label: "Isotropic Knee Size Scaling", z_score: 0.24, variance_explained_pct: 54.2, interpretation: "Scale" }],
+      },
+      trajectory: [{ flexion_deg: 0, medial_rollback_mm: 0, lateral_rollback_mm: 0, patellar_tilt_deg: 4.2 }],
+      biomechanical_boundary: "Geometric kinematic preview ONLY",
+    });
+    vi.spyOn(api, "simulateJointBalance").mockResolvedValue({
+      predicted_postop_hka_deg: 180.0,
+      extension_flexion_delta_mm: 0.4,
+      notice: "Illustrative geometric gap simulation — NOT validated ligament tension.",
+      gaps: [{ flexion_deg: 0, medial_gap_mm: 19.0, lateral_gap_mm: 19.2 }],
+    });
+    vi.spyOn(api, "listSurgeonPreferences").mockResolvedValue([]);
+    vi.spyOn(api, "listSubjectPlans").mockResolvedValue([]);
+    vi.spyOn(api, "computeStrategyPlan").mockResolvedValue({ predicted_postop_hka_deg: 180.0, extension_flexion_delta_mm: 0.4, native_ahka_deg: 0.2 });
+    vi.spyOn(api, "simulateRegistration").mockResolvedValue({
+      fre_rmse_mm: 0.35,
+      max_residual_mm: 0.62,
+      transform_matrix_4x4: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],
+      landmark_residuals: [{ code: "FSP", error_mm: 0.31, within_1_5mm: true }],
+    });
+
+    render(<SurgicalPlanningStudio subjects={subjects} activeSubjectId={1} onSelectSubject={() => {}} />);
+    await waitFor(() => expect(screen.getByText(/Dynamic Knee Kinematic Twin/i)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: /Joint Balancing & Strategy/i }));
+    await waitFor(() => expect(screen.getByText(/NOT validated ligament tension/i)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: /3D Registration/i }));
+    await waitFor(() => expect(screen.getByText(/0\.35 mm/i)).toBeTruthy());
   });
 });

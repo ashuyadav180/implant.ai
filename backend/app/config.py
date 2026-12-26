@@ -45,7 +45,8 @@ class Settings(BaseSettings):
     store_voice_audio: bool = False
     allow_cloud_voice_for_synthetic_only: bool = True
     gemini_api_key: str = ""
-    gemini_voice_model: str = "gemini-3.5-flash-lite"
+    # A fast model with text, audio input, and function-calling support.
+    gemini_voice_model: str = "gemini-3.1-flash-lite"
     openai_api_key: str = ""
     openai_realtime_model: str = "gpt-realtime-2.1"
     openai_realtime_voice: str = "alloy"

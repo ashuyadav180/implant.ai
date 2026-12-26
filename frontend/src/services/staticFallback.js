@@ -392,5 +392,147 @@ export function handleStaticFallbackRequest(path) {
   }
   if (path.includes("/datasheet")) return { model_id: "OI-RECON-001", name: "3D Knee Reconstruction", version: "1.0.0-ssm-reg", sections: { A_identification: { owner: "OrthoIntelligence Research", intended_use: "Research prototype", prohibited_uses: "Clinical diagnosis or surgical planning" }, B_architecture: { architecture: "SSM + 2D/3D registration", framework: "PyTorch / NumPy", approval_status: "Research only" }, C_dataset: { dataset_version: "synthetic-demo-v1", split_strategy: "Synthetic holdout", ground_truth: "None on real CT" }, D_training: { training_code_version: "v0.1.0", determinism: "Seeded" }, E_evaluation: { reference_standard: "Synthetic benchmark", metrics: {} }, F_limitations_and_safety: { human_review: "Required", limitations: "Cannot represent patient-specific osteophytes" }, G_deployment: { checksum: "deterministic", priority: "Research", last_evaluated_at: "2026-12-18" } } };
   if (path === "/api/admin/users" || path === "/api/admin/audit-logs") return [];
+
+  // Fallback handlers for X-Ray Intelligence, OA, Digital Twin, Planning Studio & Follow-up
+  if (path === "/api/xray/analyze" || path.includes("/xray/") || path.includes("/osteoarthritis/")) {
+    return {
+      study_id: 1,
+      subject_id: 1,
+      view_classification: {
+        model_id: "OI-IMG-001",
+        predicted_view: "AP",
+        confidence: 0.89,
+        estimated_rotation_deg: 1.4,
+        confirmation_status: "Pending clinician review",
+        rationale: "Symmetric coronal knee projection (Static Preview).",
+      },
+      quality_check: {
+        overall_status: "Passed with warnings",
+        warnings: [
+          { view: "Global", severity: "high", message: "Calibration unconfirmed (static demo).", affects: "mm measurements" },
+        ],
+      },
+      alignment: {
+        model_id: "OI-GEO+",
+        cpak: { cpak_type: "Type II", ahka_deg: 0.2, ahka_band: "Neutral", jlo_deg: 174.6, jlo_band: "Apex Distal" },
+        available_count: 8,
+        total_count: 16,
+        parameters: [
+          { code: "HKA", name: "Hip-Knee-Ankle Angle", value: null, estimated_value: 179.1, unit: "deg", status: "requires_long_leg_xray" },
+          { code: "PREDICTED_AXIS", name: "Predicted Coronal Axis", value: 179.1, unit: "deg", status: "research_regression_estimate" },
+          { code: "mLDFA", name: "Lateral Distal Femoral Angle", value: 87.2, unit: "deg", status: "anatomical_short_knee_estimate" },
+          { code: "mMPTA", name: "Medial Proximal Tibial Angle", value: 87.4, unit: "deg", status: "anatomical_short_knee_estimate" },
+          { code: "JLCA", name: "Joint Line Convergence Angle", value: 1.3, unit: "deg", status: "measured_knee_ap" },
+          { code: "CPAK", name: "CPAK Phenotype", value: "Type II", unit: "class", status: "computed_from_ldfa_mpta" },
+          { code: "PTS", name: "Posterior Tibial Slope", value: 6.2, unit: "deg", status: "measured_lateral_or_3d" },
+          { code: "ROTATION_ANGLE", name: "Estimated Axial Rotation", value: 1.4, unit: "deg", status: "estimated_from_image" },
+        ],
+      },
+      osteoarthritis: {
+        model_id: "OI-OA-001",
+        kl_grade_estimate: 2,
+        kl_summary: "Mild compartment narrowing proxy (Static Demo)",
+        confidence: 0.72,
+        compartment_pattern: "Medial predominant",
+        joint_space_narrowing: { medial_jsw_mm: 3.4, lateral_jsw_mm: 4.5, asymmetry_mm: 1.1 },
+        oarsi_subscores: { medial_jsn: 1, lateral_jsn: 0, osteophytes: 1, subchondral_sclerosis: 1, effusion_synovitis_cue: false },
+        limitations: ["Synthetic static preview only."],
+      },
+      kl_grade_estimate: 2,
+      joint_space_narrowing: { medial_jsw_mm: 3.4, lateral_jsw_mm: 4.5, asymmetry_mm: 1.1 },
+      oarsi_subscores: { medial_jsn: 1, lateral_jsn: 0, osteophytes: 1, subchondral_sclerosis: 1 },
+      cpak: { cpak_type: "Type II", ahka_deg: 0.2, jlo_deg: 174.6 },
+      parameters: [],
+    };
+  }
+  if (path === "/api/digital-twin/simulate") {
+    return {
+      subject_id: 1,
+      model_id: "OI-DIGITALTWIN-001",
+      pca_morphology: {
+        model_id: "OI-SSM+",
+        morphology_deviation_rms_mm: 1.42,
+        fitting_confidence: 0.88,
+        shape_modes: [
+          { mode: "PC1", label: "Isotropic Knee Size Scaling", z_score: 0.24, variance_explained_pct: 54.2 },
+          { mode: "PC2", label: "AP-to-ML Aspect Ratio", z_score: -0.11, variance_explained_pct: 18.6 },
+          { mode: "PC3", label: "Coronal Alignment & Joint-Line", z_score: -0.35, variance_explained_pct: 11.4 },
+        ],
+      },
+      pose_state: { flexion_deg: 15, tibia_pitch_rad: -0.26, femur_rollback_ap_mm: -1.5, patella_shift_ml_mm: -0.4 },
+      trajectory: [0, 30, 60, 90, 120].map((d) => ({
+        flexion_deg: d,
+        medial_rollback_mm: Number((3.8 * Math.sin((d * Math.PI) / 180)).toFixed(1)),
+        lateral_rollback_mm: Number((10.2 * Math.sin((d * Math.PI) / 180)).toFixed(1)),
+        patellar_tilt_deg: Number((4.2 + d * 0.04).toFixed(1)),
+        patellar_shift_mm: Number((-1.5 + d * 0.02).toFixed(1)),
+        medial_gap_mm: Number((4.1 + d * 0.005).toFixed(1)),
+        lateral_gap_mm: Number((4.6 + d * 0.012).toFixed(1)),
+      })),
+      biomechanical_boundary: "Geometric kinematic preview ONLY (Static Fallback).",
+    };
+  }
+  if (path === "/api/planning/balance" || path === "/api/planning/strategy") {
+    return {
+      model_id: "OI-BALANCE-001",
+      philosophy: "Mechanical",
+      predicted_postop_hka_deg: 180.0,
+      extension_flexion_delta_mm: 0.4,
+      notice: "Illustrative geometric gap simulation — NOT validated ligament tension.",
+      gaps: [0, 30, 60, 90].map((a) => ({ flexion_deg: a, medial_gap_mm: 18.8, lateral_gap_mm: 19.3, imbalance_mm: 0.5, balanced_within_1_5mm: true })),
+    };
+  }
+  if (path === "/api/planning/preferences") {
+    return [
+      { id: 1, surgeon_name: "Dr. Elena Vance", profile_name: "Neutral Mechanical Default", alignment_philosophy: "Mechanical", default_femoral_cut_mm: 9.0, default_tibial_cut_mm: 8.0, default_tibial_slope_deg: 3.0, default_femoral_rotation_deg: 3.0 },
+    ];
+  }
+  if (path.includes("/planning/") && path.endsWith("/plans")) return [];
+  if (path === "/api/implants/coverage") {
+    return { component_id: "Persona CR Size 4", femoral_coverage_pct: 99.2, tibial_coverage_pct: 99.5, medial_overhang_mm: 0.1, lateral_overhang_mm: 0.1, anterior_notching_risk_mm: 0.0, warnings: [] };
+  }
+  if (path === "/api/registration/simulate") {
+    return {
+      model_id: "OI-REGSIM-001",
+      method: "Kabsch SVD + ICP (Static Demo)",
+      point_count: 10,
+      fre_rmse_mm: 0.42,
+      max_residual_mm: 0.78,
+      convergence_rmse_history_mm: [1.1, 0.54, 0.42],
+      transform_matrix_4x4: [[0.99, -0.1, 0.08, 12.1], [0.1, 0.99, -0.05, -7.8], [-0.08, 0.05, 0.99, 5.2], [0, 0, 0, 1]],
+      landmark_residuals: [{ code: "FSP", error_mm: 0.38, within_1_5mm: true }, { code: "MFC", error_mm: 0.45, within_1_5mm: true }],
+    };
+  }
+  if (path.startsWith("/api/followup/")) {
+    return {
+      visit_count: 2,
+      summary: { latest_visit_label: "Week 6 Check-in", latest_rom_deg: 110, rom_gain_since_baseline_deg: 22, max_proxy_migration_mm: 0.18, cumulative_wear_proxy_mm: 0.05, latest_koos: 67, latest_oks: 33 },
+      timeline: [
+        { id: 1, visit_label: "Post-op Baseline", postop_week: 1, component_angles: { alpha_coronal_femoral_deg: 95.2, beta_coronal_tibial_deg: 90.1, gamma_sagittal_femoral_deg: 3.2, delta_sagittal_tibial_deg: 87.0 }, delta_from_baseline: { migration_mm: 0.0, poly_wear_proxy_mm: 0.0 }, rom_deg: 88, proms: { koos_score: 48, oks_score: 22 } },
+        { id: 2, visit_label: "Week 6 Check-in", postop_week: 6, component_angles: { alpha_coronal_femoral_deg: 95.0, beta_coronal_tibial_deg: 90.0, gamma_sagittal_femoral_deg: 3.4, delta_sagittal_tibial_deg: 86.8 }, delta_from_baseline: { migration_mm: 0.18, poly_wear_proxy_mm: 0.05 }, rom_deg: 110, proms: { koos_score: 67, oks_score: 33 } },
+      ],
+      comparability_warnings: ["Static preview follow-up data."],
+    };
+  }
+  if (path.includes("/safety-check")) {
+    return {
+      study_id: 1,
+      subject_id: 1,
+      safety_verification: {
+        model_id: "OI-SAFETY-001",
+        status: "warning",
+        laterality_resolved: "Left",
+        laterality_match: true,
+        blocked_workflows: [],
+        warnings: ["Manual calibration lacks marker confirmation (Static Demo)."],
+      },
+      hardware_screening: {
+        model_id: "OI-HARDWARE-001",
+        hardware_suspected: false,
+        suspected_items: [],
+        reconstruction_impact: "No metallic hardware suspected on screening.",
+      },
+    };
+  }
   return {};
 }

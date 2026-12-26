@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import anatomy, auth, governance, imaging, implants, interop, movement, reconstruction, recovery, subjects, suggestions, voice
+from app.api import anatomy, auth, governance, imaging, implants, interop, movement, reconstruction, recovery, subjects, suggestions, surgical_studio, voice, xray_intelligence
 from app.config import settings
 from app.database import Base, SessionLocal, engine, sync_sqlite_missing_columns
 from app.services.seed import seed_database
@@ -84,6 +84,8 @@ app.include_router(governance.router)
 app.include_router(suggestions.router)
 app.include_router(interop.router)
 app.include_router(voice.router)
+app.include_router(xray_intelligence.router)
+app.include_router(surgical_studio.router)
 
 
 def _health_payload():

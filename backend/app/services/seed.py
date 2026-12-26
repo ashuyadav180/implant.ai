@@ -13,6 +13,7 @@ from app.models import (
     Dataset,
     DatasetVersion,
     DoctorReview,
+    FollowupVisit,
     ImageAnnotation,
     ImplantCatalogue,
     ImplantComparison,
@@ -26,13 +27,17 @@ from app.models import (
     ModelRegistry,
     MovementMeasurement,
     MovementSession,
+    OsteoarthritisAssessment,
     ProcessingJob,
     Reconstruction,
     RecoveryObservation,
+    RegistrationSimulation,
     ReportExport,
     ResearchPrediction,
     ResearchSubject,
     Role,
+    SurgeonPreference,
+    SurgicalPlan,
     User,
     UserRole,
     ValidationRun,
@@ -100,41 +105,47 @@ def seed_database(db: Session, demo_passwords: dict[str, str] | None = None) -> 
         except Exception:
             weight_manifest = {}
 
-    if db.query(ModelRegistry).count() == 0:
-        for item in MODEL_INVENTORY:
-            w_meta = weight_manifest.get(item["model_id"])
-            checksum = (
-                w_meta["checksum"]
-                if w_meta and w_meta.get("checksum")
-                else "sha256:" + hashlib.sha256(f"{item['model_id']}:{item['version']}:{item['architecture']}".encode("utf-8")).hexdigest()[:24]
+    existing_model_ids = {m[0] for m in db.query(ModelRegistry.model_id).all()}
+    added_models = False
+    for item in MODEL_INVENTORY:
+        if item["model_id"] in existing_model_ids:
+            continue
+        existing_model_ids.add(item["model_id"])
+        w_meta = weight_manifest.get(item["model_id"])
+        checksum = (
+            w_meta["checksum"]
+            if w_meta and w_meta.get("checksum")
+            else "sha256:" + hashlib.sha256(f"{item['model_id']}:{item['version']}:{item['architecture']}".encode("utf-8")).hexdigest()[:24]
+        )
+        mr = ModelRegistry(
+            model_id=item["model_id"],
+            name=item["name"],
+            module=item["module"],
+            version=item["version"],
+            architecture=item["architecture"],
+            checksum=checksum,
+            priority=item["priority"],
+            approval_status=item["approval_status"],
+            deployment_status=item["deployment_status"],
+            datasheet_summary={
+                "intended_use": "Research prototype — decision support for clinician review only; not validated for clinical use.",
+                "human_review": "Required",
+                "split_strategy": "Patient-level split required (not yet validated on clinical dataset)",
+            },
+        )
+        db.add(mr)
+        db.flush()
+        db.add(
+            ModelEvaluation(
+                model_registry_id=mr.id,
+                dataset_name="SYNTH-DEMO-ONLY",
+                metrics={"status": "Not yet validated on real clinical data"},
+                confidence_intervals={"note": "Pending ethics-approved reference dataset"},
+                notes="Prototype baseline initialized on synthetic demonstration data.",
             )
-            mr = ModelRegistry(
-                model_id=item["model_id"],
-                name=item["name"],
-                module=item["module"],
-                version=item["version"],
-                architecture=item["architecture"],
-                checksum=checksum,
-                priority=item["priority"],
-                approval_status=item["approval_status"],
-                deployment_status=item["deployment_status"],
-                datasheet_summary={
-                    "intended_use": "Research prototype — decision support for clinician review only; not validated for clinical use.",
-                    "human_review": "Required",
-                    "split_strategy": "Patient-level split required (not yet validated on clinical dataset)",
-                },
-            )
-            db.add(mr)
-            db.flush()
-            db.add(
-                ModelEvaluation(
-                    model_registry_id=mr.id,
-                    dataset_name="SYNTH-DEMO-ONLY",
-                    metrics={"status": "Not yet validated on real clinical data"},
-                    confidence_intervals={"note": "Pending ethics-approved reference dataset"},
-                    notes="Prototype baseline initialized on synthetic demonstration data.",
-                )
-            )
+        )
+        added_models = True
+    if added_models:
         db.commit()
 
     # Datasets
@@ -560,6 +571,89 @@ def seed_database(db: Session, demo_passwords: dict[str, str] | None = None) -> 
 
         db.commit()
 
+    # Seed Surgeon Preferences, initial Surgical Plan & Longitudinal Follow-up Visits
+    if db.query(SurgeonPreference).count() == 0:
+        db.add_all(
+            [
+                SurgeonPreference(
+                    surgeon_name="Dr. Elena Vance",
+                    profile_name="Neutral Mechanical Default",
+                    alignment_philosophy="Mechanical",
+                    default_femoral_cut_mm=9.0,
+                    default_tibial_cut_mm=8.0,
+                    default_tibial_slope_deg=3.0,
+                    default_femoral_rotation_deg=3.0,
+                    target_gap_mm=19.0,
+                    notes="Illustrative neutral 180 deg HKA research template.",
+                ),
+                SurgeonPreference(
+                    surgeon_name="Dr. Elena Vance",
+                    profile_name="Constitutional Kinematic Profile",
+                    alignment_philosophy="Kinematic",
+                    default_femoral_cut_mm=9.0,
+                    default_tibial_cut_mm=8.0,
+                    default_tibial_slope_deg=5.0,
+                    default_femoral_rotation_deg=0.0,
+                    target_gap_mm=19.0,
+                    notes="Follows constitutional pre-arthritic joint-line obliquity within +/-3.5 deg guard.",
+                ),
+            ]
+        )
+        db.commit()
+
+    first_subject = db.query(ResearchSubject).order_by(ResearchSubject.id.asc()).first()
+    if first_subject and db.query(FollowupVisit).count() == 0:
+        db.add_all(
+            [
+                FollowupVisit(
+                    subject_id=first_subject.id,
+                    visit_label="Post-op Baseline (Wk 1)",
+                    postop_week=1,
+                    alpha_deg=95.2,
+                    beta_deg=90.1,
+                    gamma_deg=3.2,
+                    delta_deg=87.0,
+                    migration_mm=0.0,
+                    poly_jsw_mm=5.4,
+                    rom_deg=88.0,
+                    koos_score=48.0,
+                    oks_score=22.0,
+                    clinician_notes="Synthetic baseline postoperative demo trajectory.",
+                ),
+                FollowupVisit(
+                    subject_id=first_subject.id,
+                    visit_label="Week 6 Check-in",
+                    postop_week=6,
+                    alpha_deg=95.0,
+                    beta_deg=90.0,
+                    gamma_deg=3.4,
+                    delta_deg=86.8,
+                    migration_mm=0.18,
+                    poly_jsw_mm=5.35,
+                    rom_deg=110.0,
+                    koos_score=67.0,
+                    oks_score=33.0,
+                    clinician_notes="Steady flexion progression on synthetic demo cohort.",
+                ),
+                FollowupVisit(
+                    subject_id=first_subject.id,
+                    visit_label="Month 3 Follow-up",
+                    postop_week=12,
+                    alpha_deg=95.1,
+                    beta_deg=89.9,
+                    gamma_deg=3.3,
+                    delta_deg=86.9,
+                    migration_mm=0.24,
+                    poly_jsw_mm=5.3,
+                    rom_deg=124.0,
+                    koos_score=79.5,
+                    oks_score=40.0,
+                    clinician_notes="Synthetic longitudinal follow-up check-in.",
+                ),
+            ]
+        )
+        db.commit()
+
     # No fabricated validation accuracy figures are seeded; run live checks via Validation Lab
     if db.query(ValidationRun).count() == 0:
         db.add(
@@ -589,6 +683,11 @@ def seed_database(db: Session, demo_passwords: dict[str, str] | None = None) -> 
 def reset_and_seed(db: Session, demo_passwords: dict[str, str] | None = None) -> None:
     """Clear all tables and re-seed cleanly to a deterministic demo state."""
     for model in (
+        RegistrationSimulation,
+        FollowupVisit,
+        SurgicalPlan,
+        SurgeonPreference,
+        OsteoarthritisAssessment,
         AuditLog,
         ReportExport,
         DoctorReview,

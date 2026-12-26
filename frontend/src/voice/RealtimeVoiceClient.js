@@ -55,7 +55,7 @@ export class RealtimeVoiceClient {
       return {
         transport: "gemini_direct",
         sessionId: this.sessionId,
-        model: sessionRes.model || "gemini-3.5-flash-lite",
+        model: sessionRes.model || "gemini-3.1-flash-lite",
         vadConfig: sessionRes.vad_config,
       };
     }

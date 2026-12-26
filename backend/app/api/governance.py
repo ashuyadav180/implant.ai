@@ -26,6 +26,7 @@ from app.models import (
     ResearchSubject,
     Role,
     SuggestionDecision,
+    SurgicalPlan,
     User,
     UserRole,
     ValidationRun,
@@ -38,6 +39,10 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from ai_services.anatomy.measurements.geometry import compute_knee_measurements
+from ai_services.imaging_intelligence import (
+    detect_hardware_and_artifacts,
+    verify_laterality_and_calibration,
+)
 from ai_services.common.preprocessing.xray_prep import preprocess_radiograph
 from ai_services.common.synthetic_xray import generate_synthetic_knee_xray
 from ai_services.implant_matching.matching.matcher import rank_implant_candidates
@@ -495,6 +500,20 @@ def export_subject_report(
     )
 
     models = db.query(ModelRegistry).order_by(ModelRegistry.model_id.asc()).all()
+    plans = (
+        db.query(SurgicalPlan)
+        .filter(SurgicalPlan.subject_id == subj.id)
+        .order_by(SurgicalPlan.plan_version.desc())
+        .limit(6)
+        .all()
+    )
+    safety_res = verify_laterality_and_calibration(
+        subject_knee_side=subj.knee_side,
+        pixel_spacing_mm=latest_study.calibration_mm_per_px if latest_study else None,
+        calibration_source=latest_study.calibration_source if latest_study else "uncalibrated",
+        calibration_marker_confirmed=bool(latest_study and "marker" in (latest_study.calibration_source or "").lower()),
+    )
+    hardware_res = detect_hardware_and_artifacts(study_notes=latest_study.notes if latest_study else "")
     sug_decisions = (
         db.query(SuggestionDecision).filter(SuggestionDecision.case_id == latest_recon.id).order_by(SuggestionDecision.id.desc()).all()
         if latest_recon
@@ -504,6 +523,18 @@ def export_subject_report(
     for d in sug_decisions:
         if d.decision in decision_counts:
             decision_counts[d.decision] += 1
+
+    ai_landmarks = []
+    clinician_landmarks = []
+    if latest_recon:
+        for lm in latest_recon.landmarks:
+            is_edited = (lm.source or "").lower() != "ai" or (
+                lm.ai_x is not None and (abs(lm.x - lm.ai_x) > 0.05 or abs(lm.y - lm.ai_y) > 0.05 or abs(lm.z - lm.ai_z) > 0.05)
+            )
+            if is_edited:
+                clinician_landmarks.append({"code": lm.code, "x": lm.x, "y": lm.y, "z": lm.z, "status": lm.reviewer_status})
+            else:
+                ai_landmarks.append({"code": lm.code, "x": lm.x, "y": lm.y, "z": lm.z, "confidence": lm.confidence})
 
     report_data = {
         "disclaimer": "Research prototype — decision support for clinician review only. Not a medical device; not validated for clinical diagnosis or surgical planning.",
@@ -526,6 +557,45 @@ def export_subject_report(
             "calibration_mm_per_px": latest_study.calibration_mm_per_px if latest_study else None,
             "calibration_source": latest_study.calibration_source if latest_study else None,
         },
+        "safety_and_hardware": {
+            "laterality_status": safety_res["status"],
+            "laterality_match": safety_res["laterality_match"],
+            "blocked_workflows": safety_res["blocked_workflows"],
+            "hardware_suspected": hardware_res["hardware_suspected"],
+            "hardware_summary": hardware_res["reconstruction_impact"],
+        },
+        "findings_separation": {
+            "ai_generated_findings": {
+                "model_id": latest_recon.model_id if latest_recon else "OI-RECON-001",
+                "model_version": latest_recon.model_version if latest_recon else None,
+                "uncertainty_tier": (latest_recon.uncertainty_detail or {}).get("level") if latest_recon else unc_info["tier"],
+                "reprojection_error_mm": latest_recon.reprojection_error_mm if latest_recon else None,
+                "unmodified_ai_landmarks_count": len(ai_landmarks),
+                "measurements_from_mesh": [m.code for m in (latest_recon.measurements if latest_recon else []) if "ai" in (m.source or "").lower() or "mesh" in (m.source or "").lower()],
+            },
+            "clinician_confirmed_findings": {
+                "case_reviewed": subj.status == "Reviewed",
+                "reviewed_by_name": subj.reviewed_by_name,
+                "reviewed_by_role": subj.reviewed_by_role,
+                "reviewed_at": subj.reviewed_at.isoformat() if subj.reviewed_at else None,
+                "clinician_edited_landmarks": clinician_landmarks,
+                "reviewed_implant_candidates": [ic.component_id for ic in implants if ic.reviewer_status == "Reviewed"],
+                "reviewed_surgical_plans": [f"{p.plan_label} (v{p.plan_version}, {p.alignment_philosophy})" for p in plans if p.reviewer_status == "Reviewed"],
+            },
+        },
+        "plan_alternatives": [
+            {
+                "plan_label": p.plan_label,
+                "plan_version": p.plan_version,
+                "alignment_philosophy": p.alignment_philosophy,
+                "predicted_postop_hka_deg": p.predicted_postop_hka_deg,
+                "reviewer_status": p.reviewer_status,
+                "approved_by": p.approved_by,
+                "reviewer_notes": p.reviewer_notes,
+                "parameters": p.parameters,
+            }
+            for p in plans
+        ],
         "reconstruction": {
             "id": latest_recon.id if latest_recon else None,
             "model_id": latest_recon.model_id if latest_recon else None,

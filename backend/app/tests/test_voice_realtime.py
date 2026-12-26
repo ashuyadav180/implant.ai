@@ -84,6 +84,7 @@ def test_realtime_session_fallback_and_secret_isolation(monkeypatch):
                                 "parts": [
                                     {"functionCall": {"id": "call_1", "name": "set_view_preset", "args": {"preset": "lat"}}},
                                     {"functionCall": {"id": "call_2", "name": "set_bone_visibility", "args": {"bone": "fibula", "visible": False}}},
+                                    {"functionCall": {"id": "call_bad", "name": "invent_a_diagnosis", "args": {}}},
                                     {"text": "Switched to lateral view and hid fibula."},
                                 ]
                             }
@@ -114,7 +115,10 @@ def test_realtime_session_fallback_and_secret_isolation(monkeypatch):
                 "session_id": "sess_gm_1",
                 "text": "switch to lateral view and hide fibula",
                 "context": {"subjectCode": "Subject #0142", "currentPage": "xray3d"},
-                "tools": [{"name": "set_view_preset", "description": "View", "parameters": {"type": "object", "properties": {}}}],
+                "tools": [
+                    {"name": "set_view_preset", "description": "View", "parameters": {"type": "object", "properties": {}}},
+                    {"name": "set_bone_visibility", "description": "Bone visibility", "parameters": {"type": "object", "properties": {}}},
+                ],
             },
             headers=doc_headers,
         )
@@ -123,6 +127,7 @@ def test_realtime_session_fallback_and_secret_isolation(monkeypatch):
         assert captured_gm["headers"]["x-goog-api-key"] == "AQ.mock-secret-never-expose"
         assert len(turn_data["function_calls"]) == 2
         assert turn_data["function_calls"][0]["name"] == "set_view_preset"
+        assert all(call["name"] != "invent_a_diagnosis" for call in turn_data["function_calls"])
         assert "AQ.mock-secret" not in json.dumps(turn_data)
 
         # Reset provider to test OpenAI path cleanly

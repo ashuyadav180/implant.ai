@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Box,
   ClipboardCheck,
+  Compass,
   Download,
   Home,
   Lock,
@@ -12,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Ruler,
+  ScanLine,
   TrendingUp,
 } from "lucide-react";
 import ResearchDisclaimer from "../components/ResearchDisclaimer";
@@ -20,6 +22,8 @@ import { subscribeVoiceStatus } from "../voice/voiceBus";
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "xray3d", label: "X-Ray & 3D Knee", icon: Box },
+  { id: "xray_intel", label: "X-Ray & OA Intel", icon: ScanLine },
+  { id: "planning", label: "Digital Twin & Studio", icon: Compass },
   { id: "implants", label: "Implant Sizing", icon: Ruler },
   { id: "movement", label: "Movement Check", icon: Activity },
   { id: "recovery", label: "Recovery Trends", icon: TrendingUp },
@@ -46,6 +50,7 @@ export default function MainLayout({
   onExportSummary,
   exporting,
   user,
+  voiceEnabled = false,
   children,
 }) {
   const activeSubj = subjects.find((s) => s.id === activeSubjectId);
@@ -80,7 +85,7 @@ export default function MainLayout({
       const next = !prev;
       try {
         localStorage.setItem("orthointel_sidebar_collapsed", String(next));
-      } catch {}
+      } catch { }
       return next;
     });
   };
@@ -186,21 +191,23 @@ export default function MainLayout({
           </div>
 
           <div className="topbar-right">
-            <span
-              className={`badge ${resolvedVoiceLabel.cls}`}
-              data-testid="navbar-voice-status"
-              title={`OrthoVoice status (${voiceStatus.transportMode || "on-device"})`}
-              style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
-            >
-              {resolvedVoiceLabel.icon === "error" ? (
-                <AlertCircle size={12} />
-              ) : resolvedVoiceLabel.icon === "off" ? (
-                <MicOff size={12} />
-              ) : (
-                <Mic size={12} />
-              )}
-              {resolvedVoiceLabel.label}
-            </span>
+            {voiceEnabled && (
+              <span
+                className={`badge ${resolvedVoiceLabel.cls}`}
+                data-testid="navbar-voice-status"
+                title={`OrthoVoice status (${voiceStatus.transportMode || "on-device"})`}
+                style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+              >
+                {resolvedVoiceLabel.icon === "error" ? (
+                  <AlertCircle size={12} />
+                ) : resolvedVoiceLabel.icon === "off" ? (
+                  <MicOff size={12} />
+                ) : (
+                  <Mic size={12} />
+                )}
+                {resolvedVoiceLabel.label}
+              </span>
+            )}
             <select
               className="subject-select-pill"
               aria-label="Active Research Subject"

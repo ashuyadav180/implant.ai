@@ -281,4 +281,43 @@ export const api = {
   auditVoiceAction: (payload) =>
     apiFetch("/api/voice/audit", { method: "POST", body: JSON.stringify(payload) }),
   getVoiceDiagnostics: () => apiFetch("/api/voice/diagnostics"),
+
+  // Phase 1 & 2: X-Ray & OA Intelligence
+  classifyXray: (payload) =>
+    apiFetch("/api/xray/classify", { method: "POST", body: JSON.stringify(payload) }),
+  checkXrayQuality: (payload) =>
+    apiFetch("/api/xray/quality-check", { method: "POST", body: JSON.stringify(payload) }),
+  analyzeXrayIntelligence: (payload) =>
+    apiFetch("/api/xray/analyze", { method: "POST", body: JSON.stringify(payload) }),
+  getXrayExtendedMeasurements: (studyId, fullLength = false) =>
+    apiFetch(`/api/xray/${studyId}/measurements?full_length_imaging=${fullLength ? "true" : "false"}`),
+  compareXrays: (payload) =>
+    apiFetch("/api/xray/compare", { method: "POST", body: JSON.stringify(payload) }),
+  getOsteoarthritisResults: (studyId) =>
+    apiFetch(`/api/osteoarthritis/${studyId}/results`),
+
+  // Phase 3, 4 & 5: Digital Twin, Surgical Planning Studio, Registration & Follow-up
+  simulateDigitalTwin: (payload) =>
+    apiFetch("/api/digital-twin/simulate", { method: "POST", body: JSON.stringify(payload) }),
+  compareKinematicSessions: (payload) =>
+    apiFetch("/api/digital-twin/compare-sessions", { method: "POST", body: JSON.stringify(payload) }),
+  simulateJointBalance: (payload) =>
+    apiFetch("/api/planning/balance", { method: "POST", body: JSON.stringify(payload) }),
+  computeStrategyPlan: (payload) =>
+    apiFetch("/api/planning/strategy", { method: "POST", body: JSON.stringify(payload) }),
+  listSubjectPlans: (subjectId) => apiFetch(`/api/planning/${subjectId}/plans`),
+  reviewSurgicalPlan: (planId, payload) =>
+    apiFetch(`/api/planning/plans/${planId}/review`, { method: "POST", body: JSON.stringify(payload) }),
+  listSurgeonPreferences: () => apiFetch("/api/planning/preferences"),
+  createSurgeonPreference: (payload) =>
+    apiFetch("/api/planning/preferences", { method: "POST", body: JSON.stringify(payload) }),
+  computeImplantCoverage: (payload) =>
+    apiFetch("/api/implants/coverage", { method: "POST", body: JSON.stringify(payload) }),
+  simulateRegistration: (payload) =>
+    apiFetch("/api/registration/simulate", { method: "POST", body: JSON.stringify(payload) }),
+  getFollowupTimeline: (subjectId) => apiFetch(`/api/followup/${subjectId}`),
+  createFollowupVisit: (payload) =>
+    apiFetch("/api/followup/visits", { method: "POST", body: JSON.stringify(payload) }),
+  getStudySafetyCheck: (studyId) => apiFetch(`/api/xray/${studyId}/safety-check`),
+  getDicomCapabilities: () => apiFetch("/api/xray/dicom-capabilities"),
 };

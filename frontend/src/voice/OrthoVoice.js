@@ -11,6 +11,7 @@ import { formatNumericReadback, hasSafetyNegation } from "./providers";
 import { RealtimeVoiceClient } from "./RealtimeVoiceClient";
 import { emitVoiceStatus } from "./voiceBus";
 import { workspaceContext } from "./workspaceContext";
+import { MUTATING_SPEECH_CONFIDENCE_FLOOR, normalizeClinicalVocabulary } from "./clinicalLexicon";
 
 let _speakingHook = null;
 export function registerSpeakingHook(fn) {
@@ -24,7 +25,7 @@ const WORD_NUMS = {
 };
 
 export function normalizeSpeech(text) {
-  let s = String(text || "").toLowerCase().trim();
+  let s = normalizeClinicalVocabulary(text);
   // Normalize common speech-to-text / rapid typing artifacts for cutting & units
   s = s
     .replace(/\bc\s+m\b/g, "cm")
@@ -44,6 +45,19 @@ export function normalizeSpeech(text) {
 export function isSpeechSupported() {
   if (typeof window === "undefined") return false;
   return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+export function needsHighConfidenceRepeat(text, confidence, ctx = workspaceContext.getSnapshot()) {
+  if (typeof confidence !== "number" || confidence >= MUTATING_SPEECH_CONFIDENCE_FLOOR) return false;
+  const parsed = interpretNaturalUtterance(text, ctx);
+  const registryMarksMutation = parsed.steps?.some((step) => {
+    const spec = ACTION_SPEC_MAP.get(step.name);
+    return spec && spec.riskTier !== "T0";
+  });
+  // Dynamic cut previews are registered as reversible Class A viewer actions,
+  // but remain state-changing and deserve the same ASR confidence safeguard.
+  const clinicalMutation = /\b(cut|resection|nudge|calibrat|landmark|dictate|reveal ai|flag case|mark case|approve|save|export)\b/.test(normalizeSpeech(text));
+  return Boolean(registryMarksMutation || clinicalMutation);
 }
 
 export function speak(text) {
@@ -546,6 +560,9 @@ export class OrthoVoice2Controller {
     this.speakFeedback = true;
     this.pendingAction = null;
     this.historyTranscript = [];
+    // Monotonic turn id prevents a late cloud response from acting after the
+    // browser fast lane has already understood and executed the command.
+    this.geminiTurnGeneration = 0;
     registerSpeakingHook((isSp) => {
       this.speakingActive = isSp;
       this.geminiClient?.setSpeakingMuted(isSp);
@@ -591,7 +608,7 @@ export class OrthoVoice2Controller {
 
     if (conn.transport === "gemini_direct") {
       this.transport = "gemini_direct";
-      this.modelName = conn.model || "gemini-3.5-flash-lite";
+      this.modelName = conn.model || "gemini-3.1-flash-lite";
       this.geminiClient = new GeminiVoiceClient({
         onStateChange: (st) => {
           this.connectionState = st.connectionState;
@@ -664,6 +681,7 @@ export class OrthoVoice2Controller {
   }
 
   async _handleGeminiTurn({ text, audioBase64, mimeType }) {
+    const turnGeneration = ++this.geminiTurnGeneration;
     const t0 = performance.now();
     this._emit({
       connectionState: "understanding",
@@ -680,6 +698,12 @@ export class OrthoVoice2Controller {
         tools: actionRegistry.getRealtimeToolDefinitions(),
         history: this.historyTranscript.slice(-4).map((h) => ({ role: h.role, text: h.text })),
       });
+      // Audio upload and cloud inference are asynchronous. Do not let an old
+      // response execute a second (or different) action after a newer final
+      // transcript has taken ownership of the turn.
+      if (turnGeneration !== this.geminiTurnGeneration) {
+        return { success: false, status: "superseded", message: "Superseded by a newer voice command." };
+      }
       const intentDone = performance.now();
       const calls = res.function_calls || [];
 
@@ -745,8 +769,15 @@ export class OrthoVoice2Controller {
         const res = ev.results[i];
         const txt = res[0]?.transcript || "";
         if (res.isFinal) {
+          if (needsHighConfidenceRepeat(txt, res[0]?.confidence)) {
+            this._requestClearerCommand();
+            continue;
+          }
           const quick = interpretNaturalUtterance(txt, workspaceContext.getSnapshot());
           if (quick?.steps?.length && (!quick.unresolved || quick.unresolved.length === 0)) {
+            // Invalidate an audio turn that may already be in flight before
+            // executing the deterministic parse.
+            this.geminiTurnGeneration += 1;
             this.geminiClient?.cancelCurrentUtterance();
             this.executeText(txt);
           }
@@ -801,6 +832,10 @@ export class OrthoVoice2Controller {
         const res = ev.results[i];
         const txt = res[0]?.transcript || "";
         if (res.isFinal) {
+          if (needsHighConfidenceRepeat(txt, res[0]?.confidence)) {
+            this._requestClearerCommand();
+            continue;
+          }
           this.executeText(txt);
         } else {
           interim += txt;
@@ -825,6 +860,13 @@ export class OrthoVoice2Controller {
     };
     this.recognition = rec;
     try { rec.start(); } catch {}
+  }
+
+  _requestClearerCommand() {
+    const message = "I did not hear that change clearly. Please repeat the command.";
+    this._addTranscript("assistant", message);
+    this._emit({ connectionState: "listening", activeAction: "", error: "" });
+    if (this.speakFeedback) speak(message);
   }
 
   async confirmPending(confirmed, customReason = "") {
@@ -898,7 +940,10 @@ export class OrthoVoice2Controller {
       this.transport === "gemini_direct" ||
       (this.transport === "disconnected" && typeof import.meta !== "undefined" && !import.meta.env?.VITEST);
 
-    if (!parsed.steps?.length || (parsed.unresolved?.length && canTryGemini)) {
+    // A deterministic, schema-validated command is both faster and more
+    // reliable than asking a general model to reinterpret the whole turn.
+    // Cloud inference is deliberately reserved for fully unresolved language.
+    if (!parsed.steps?.length) {
       if (canTryGemini) {
         return this._handleGeminiTurn({ text: trimmed });
       }

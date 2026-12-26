@@ -8,6 +8,8 @@ import { subscribeVoiceCommands } from "./voice/voiceBus";
 import { workspaceContext } from "./voice/workspaceContext";
 import Overview from "./pages/Overview";
 import XRay3DKnee from "./pages/XRay3DKnee";
+import XRayIntelligence from "./pages/XRayIntelligence";
+import SurgicalPlanningStudio from "./pages/SurgicalPlanningStudio";
 import ImplantSizing from "./pages/ImplantSizing";
 import MovementCheck from "./pages/MovementCheck";
 import RecoveryTrends from "./pages/RecoveryTrends";
@@ -17,6 +19,8 @@ import { api, clearAuthSession, getAuthToken, getStoredUser, setAuthSession } fr
 const PAGE_TITLES = {
   overview: "Overview",
   xray3d: "X-Ray & 3D Knee",
+  xray_intel: "X-Ray & OA Intelligence",
+  planning: "Digital Twin & Surgical Studio",
   implants: "Implant Sizing",
   movement: "Movement Check",
   recovery: "Recovery Trends",
@@ -142,6 +146,7 @@ export default function App() {
       onExportSummary={handleExportSummary}
       exporting={exporting}
       user={user}
+      voiceEnabled={activeTab === "xray3d"}
     >
       {offlinePreview && (
         <div className="badge badge-amber" style={{ padding: "7px 12px", borderRadius: 10, alignSelf: "flex-start" }}>
@@ -179,6 +184,22 @@ export default function App() {
         />
       )}
 
+      {activeTab === "xray_intel" && (
+        <XRayIntelligence
+          subjects={subjects}
+          activeSubjectId={activeSubjectId}
+          onSelectSubject={setActiveSubjectId}
+        />
+      )}
+
+      {activeTab === "planning" && (
+        <SurgicalPlanningStudio
+          subjects={subjects}
+          activeSubjectId={activeSubjectId}
+          onSelectSubject={setActiveSubjectId}
+        />
+      )}
+
       {activeTab === "implants" && (
         <ImplantSizing
           subjectId={activeSubjectId}
@@ -211,7 +232,7 @@ export default function App() {
           setActiveTab("xray3d");
         }}
       />
-      <VoiceAssistant />
+      {activeTab === "xray3d" && <VoiceAssistant />}
     </MainLayout>
   );
 }

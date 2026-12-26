@@ -27,6 +27,7 @@ storage/reports/*
 *.sqlite3
 data/raw/*
 !data/raw/.gitkeep
+data/raw/voice/*
 data/processed/*
 !data/processed/.gitkeep
 

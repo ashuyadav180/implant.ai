@@ -206,6 +206,7 @@ export default function XRay3DKnee({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [bannerMsg, setBannerMsg] = useState("");
+  const [safetyReport, setSafetyReport] = useState(null);
 
   const loadSuggestions = async (caseId) => {
     if (!caseId) return;
@@ -230,6 +231,14 @@ export default function XRay3DKnee({
         ? await api.getReconstruction(specificReconId)
         : await api.getLatestReconstruction(subjectId);
       setRecon(data);
+      if (data?.study_id) {
+        try {
+          const sCheck = await api.getStudySafetyCheck(data.study_id);
+          setSafetyReport(sCheck);
+        } catch {
+          setSafetyReport(null);
+        }
+      }
       try {
         const anat = await api.getMeasurements(data.id);
         setEditHistory(anat.edit_history || []);
@@ -266,8 +275,15 @@ export default function XRay3DKnee({
 
   useEffect(() => {
     const onResize = () => setIsSmallScreen(window.innerWidth <= 820);
+    const onEsc = (e) => {
+      if (e.key === "Escape") setIsFullscreen(false);
+    };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("keydown", onEsc);
+    };
   }, []);
 
   useEffect(() => {
@@ -432,7 +448,11 @@ export default function XRay3DKnee({
   };
 
   const handleApplyManualCalibration = async (knownMm, pxDist) => {
-    if (!recon || !knownMm || pxDist < 2) return;
+    if (!recon) return;
+    if (!Number.isFinite(knownMm) || knownMm <= 0 || !Number.isFinite(pxDist) || pxDist < 2) {
+      setError("Mark two distinct points (>= 2 px apart) on one radiograph and enter a positive length in mm.");
+      return;
+    }
     const scaleMmPerPx = Number((knownMm / pxDist).toFixed(4));
     setSaving(true);
     setError("");
@@ -445,6 +465,12 @@ export default function XRay3DKnee({
         selected_points: calibrationPoints,
       });
       setRecon(updated);
+      try {
+        const sCheck = await api.getStudySafetyCheck(updated.study_id || recon.study_id);
+        setSafetyReport(sCheck);
+      } catch {
+        // non-blocking
+      }
       await loadSuggestions(recon.id);
       setCalibrationMode(false);
       setCalibrationPoints([]);
@@ -1094,6 +1120,9 @@ export default function XRay3DKnee({
         setShowLandmarkLabels(false);
         setShowUncertaintyRings(false);
         setActiveMeasurementCode(null);
+        setSelectedLandmark(null);
+        setHoveredLandmarkCode(null);
+        resetDynamicPlanes();
       }}
       onSaveCamera={() => {
         if (viewerRef.current?.saveCamera?.()) {
@@ -1185,12 +1214,12 @@ export default function XRay3DKnee({
 
   const viewerContent = (
     <div className="xray-page-shell">
-      {/* Slim Workflow Stepper (Phase 1) */}
+      {/* 6-Stage Clinical Workstation Pipeline */}
       <nav className="workflow-stepper" aria-label="Case Review Workflow Steps">
         {[
-          { key: "images", num: 1, label: "Review images", action: () => { setWorkflowSteps((s) => ({ ...s, images: true })); if (isSmallScreen) setMobileTab("radiographs"); } },
-          { key: "landmarks", num: 2, label: "Review landmarks", action: () => { setWorkflowSteps((s) => ({ ...s, landmarks: true })); setDockTab("landmarks"); } },
-          { key: "measurements", num: 3, label: "Check measurements", action: () => { setWorkflowSteps((s) => ({ ...s, measurements: true })); setDockTab("measurements"); } },
+          { key: "images", num: 1, stageTag: "Patient & Imaging", label: "Review images", action: () => { setWorkflowSteps((s) => ({ ...s, images: true })); if (isSmallScreen) setMobileTab("radiographs"); } },
+          { key: "landmarks", num: 2, stageTag: "Anatomy & 3D", label: "Review landmarks", action: () => { setWorkflowSteps((s) => ({ ...s, landmarks: true })); setDockTab("landmarks"); } },
+          { key: "measurements", num: 3, stageTag: "Measurements", label: "Check measurements", action: () => { setWorkflowSteps((s) => ({ ...s, measurements: true })); setDockTab("measurements"); } },
         ].map((st) => {
           const done = workflowSteps[st.key];
           return (
@@ -1201,14 +1230,37 @@ export default function XRay3DKnee({
               onClick={st.action}
               aria-pressed={done}
               data-action-id={`step-${st.key}`}
+              title={`Stage ${st.num}: ${st.stageTag}`}
             >
               <span className="workflow-step-num">{done ? <Check size={11} /> : st.num}</span>
               <span>{st.label}</span>
             </button>
           );
         })}
-        <span className={`workflow-step-btn ${recon?.reviewer_status === "Reviewed" ? "done" : ""}`} style={{ cursor: "default" }}>
+        <button
+          type="button"
+          className={`workflow-step-btn ${cutPlanningOpen ? "done" : ""}`}
+          onClick={() => { setDockTab("details"); setCutPlanningOpen(true); }}
+          title="Stage 4: Implant & Cut Planning"
+        >
           <span className="workflow-step-num">4</span>
+          <span>Implant &amp; Cut Plan</span>
+        </button>
+        <button
+          type="button"
+          className="workflow-step-btn"
+          onClick={() => {
+            setRightCollapsed(false);
+            setFocusMode(false);
+            if (isSmallScreen) setMobileTab("review");
+          }}
+          title="Stage 5: Plan Review & Evidence"
+        >
+          <span className="workflow-step-num">5</span>
+          <span>Plan Review</span>
+        </button>
+        <span className={`workflow-step-btn ${recon?.reviewer_status === "Reviewed" ? "done" : ""}`} style={{ cursor: "default" }} title="Stage 6: Approval & Reporting">
+          <span className="workflow-step-num">6</span>
           <span>Mark reviewed</span>
         </span>
 
@@ -1265,6 +1317,40 @@ export default function XRay3DKnee({
         {/* AREA 1: RADIOGRAPHS */}
         {showLeftPanel && (
           <div style={{ minWidth: 0 }} onClick={() => setWorkflowSteps((s) => ({ ...s, images: true }))}>
+            {safetyReport && (
+              <div
+                style={{
+                  marginBottom: 8,
+                  padding: "7px 10px",
+                  borderRadius: 9,
+                  fontSize: 11.5,
+                  border: `1px solid ${
+                    safetyReport.safety_verification?.status === "blocked" || safetyReport.hardware_screening?.hardware_suspected
+                      ? "#fca5a5"
+                      : "#bae6fd"
+                  }`,
+                  background:
+                    safetyReport.safety_verification?.status === "blocked" || safetyReport.hardware_screening?.hardware_suspected
+                      ? "#fef2f2"
+                      : "#f0f9ff",
+                  color:
+                    safetyReport.safety_verification?.status === "blocked" || safetyReport.hardware_screening?.hardware_suspected
+                      ? "#991b1b"
+                      : "#0369a1",
+                }}
+              >
+                <div>
+                  <strong>Laterality Gate (OI-SAFETY-001):</strong> {recon?.knee_side || "—"} · Status:{" "}
+                  <strong>{safetyReport.safety_verification?.status || "warning"}</strong>
+                </div>
+                <div style={{ marginTop: 2 }}>
+                  <strong>Hardware Screen (OI-HARDWARE-001):</strong>{" "}
+                  {safetyReport.hardware_screening?.hardware_suspected
+                    ? "Suspected metal/prosthesis — reconstruction reliability limited"
+                    : "No hardware suspected"}
+                </div>
+              </div>
+            )}
             <RadiographPanel
               recon={recon}
               apFile={apFile}
@@ -1346,7 +1432,7 @@ export default function XRay3DKnee({
 
             <section className="card xray-canvas-card" aria-label="3D Estimated Surface Model">
               {overlayToolbarNode}
-              {(cutPreview.active || cutPlanningOpen || dynamicCutPlanes.length > 0 || showDetailedDimensions) && (
+              {dockTab !== "details" && (cutPreview.active || cutPlanningOpen || dynamicCutPlanes.length > 0 || showDetailedDimensions) && (
                 <DynamicCutPlanePanel
                   cutPlanes={dynamicCutPlanes}
                   selectedPlaneId={selectedPlaneId}

@@ -530,3 +530,93 @@ class SuggestionDecision(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     suggestion = relationship("Suggestion", back_populates="decisions")
+
+
+class OsteoarthritisAssessment(Base):
+    __tablename__ = "osteoarthritis_assessments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    study_id = Column(Integer, ForeignKey("imaging_studies.id", ondelete="CASCADE"), nullable=False, index=True)
+    subject_id = Column(Integer, ForeignKey("research_subjects.id", ondelete="CASCADE"), nullable=False, index=True)
+    kl_grade_estimate = Column(Integer, default=2)
+    medial_jsw_mm = Column(Float, default=3.4)
+    lateral_jsw_mm = Column(Float, default=4.6)
+    oarsi_subscores = Column(JSON, default=dict)
+    alignment_16_params = Column(JSON, default=dict)
+    view_classification = Column(JSON, default=dict)
+    confidence = Column(Float, default=0.72)
+    clinician_confirmed = Column(Boolean, default=False)
+    confirmed_by = Column(String(255), nullable=True)
+    model_version = Column(String(64), default="OI-OA-001@1.0.0")
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class SurgeonPreference(Base):
+    __tablename__ = "surgeon_preferences"
+
+    id = Column(Integer, primary_key=True, index=True)
+    surgeon_name = Column(String(128), nullable=False)
+    profile_name = Column(String(128), nullable=False)
+    alignment_philosophy = Column(String(64), default="Mechanical")  # Mechanical | Kinematic | Functional
+    default_femoral_cut_mm = Column(Float, default=9.0)
+    default_tibial_cut_mm = Column(Float, default=8.0)
+    default_tibial_slope_deg = Column(Float, default=3.0)
+    default_femoral_rotation_deg = Column(Float, default=3.0)
+    target_gap_mm = Column(Float, default=19.0)
+    notes = Column(Text, default="")
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class SurgicalPlan(Base):
+    __tablename__ = "surgical_plans"
+
+    id = Column(Integer, primary_key=True, index=True)
+    subject_id = Column(Integer, ForeignKey("research_subjects.id", ondelete="CASCADE"), nullable=False, index=True)
+    reconstruction_id = Column(Integer, ForeignKey("reconstructions.id", ondelete="SET NULL"), nullable=True)
+    plan_label = Column(String(128), default="Plan A")
+    alignment_philosophy = Column(String(64), default="Mechanical")
+    plan_version = Column(Integer, default=1)
+    parameters = Column(JSON, default=dict)
+    gap_simulation = Column(JSON, default=dict)
+    predicted_postop_hka_deg = Column(Float, default=180.0)
+    reviewer_status = Column(String(64), default="Draft")  # Draft | Reviewed | Flagged
+    approved_by = Column(String(255), nullable=True)
+    reviewer_notes = Column(Text, default="")
+    model_version = Column(String(64), default="OI-PLANNER-001@1.0.0")
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class FollowupVisit(Base):
+    __tablename__ = "followup_visits"
+
+    id = Column(Integer, primary_key=True, index=True)
+    subject_id = Column(Integer, ForeignKey("research_subjects.id", ondelete="CASCADE"), nullable=False, index=True)
+    visit_label = Column(String(64), nullable=False)
+    postop_week = Column(Integer, default=6)
+    alpha_deg = Column(Float, default=95.0)
+    beta_deg = Column(Float, default=90.0)
+    gamma_deg = Column(Float, default=3.0)
+    delta_deg = Column(Float, default=87.0)
+    migration_mm = Column(Float, default=0.0)
+    poly_jsw_mm = Column(Float, default=5.2)
+    rom_deg = Column(Float, default=108.0)
+    koos_score = Column(Float, nullable=True)
+    oks_score = Column(Float, nullable=True)
+    clinician_notes = Column(Text, default="")
+    recorded_by = Column(String(255), default="Dr. Elena Vance")
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class RegistrationSimulation(Base):
+    __tablename__ = "registration_simulations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    reconstruction_id = Column(Integer, ForeignKey("reconstructions.id", ondelete="CASCADE"), nullable=False, index=True)
+    method = Column(String(128), default="Kabsch SVD + ICP")
+    noise_mm = Column(Float, default=0.45)
+    fre_rmse_mm = Column(Float, default=0.35)
+    max_residual_mm = Column(Float, default=0.7)
+    transform_matrix = Column(JSON, default=list)
+    landmark_residuals = Column(JSON, default=list)
+    model_version = Column(String(64), default="OI-REGSIM-001@1.0.0")
+    created_at = Column(DateTime(timezone=True), default=utcnow)

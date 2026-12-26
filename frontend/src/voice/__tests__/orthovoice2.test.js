@@ -14,7 +14,7 @@ import {
 } from "../../components/viewer/KneeScene";
 import { actionRegistry } from "../actionRegistry";
 import { latencyMonitor } from "../latencyMonitor";
-import { interpretNaturalUtterance, OrthoVoice2Controller } from "../OrthoVoice";
+import { interpretNaturalUtterance, needsHighConfidenceRepeat, normalizeSpeech, OrthoVoice2Controller } from "../OrthoVoice";
 import { workspaceContext } from "../workspaceContext";
 
 describe("OrthoVoice 2.0 Architecture, 17 Controllers, Coreference, & Three.js Scene Integration", () => {
@@ -127,6 +127,18 @@ describe("OrthoVoice 2.0 Architecture, 17 Controllers, Coreference, & Three.js S
     expect(interpretNaturalUtterance("make it bigger").steps[0].params.direction).toBe("in");
     expect(interpretNaturalUtterance("read the value again").steps[0].params.code).toBe("JOINT_SPACE");
     expect(interpretNaturalUtterance("explain why it is uncertain").steps[0].params.mode).toBe("explain_uncertainty");
+  });
+
+  it("normalizes datasheet vocabulary and requires a clear transcript before mutating viewer state", () => {
+    expect(normalizeSpeech("Doctor wants to show anterior posterior view")).toBe("show ap view");
+    expect(normalizeSpeech("read lateral distal femoral angle")).toBe("read ldfa");
+    expect(normalizeSpeech("hide the fibular bone")).toBe("hide the fibula");
+    expect(interpretNaturalUtterance("please read medial proximal tibial angle").steps[0]).toEqual({
+      name: "control_measurements", params: { mode: "read_one", code: "MPTA" },
+    });
+    expect(needsHighConfidenceRepeat("cut from bottom 3 centimetres", 0.4)).toBe(true);
+    expect(needsHighConfidenceRepeat("show anterior posterior view", 0.4)).toBe(false);
+    expect(needsHighConfidenceRepeat("cut from bottom 3 centimetres", 0.95)).toBe(false);
   });
 
   it("enforces role permissions, undo reversibility, duplicate protection, and partial batch reporting", async () => {
@@ -249,6 +261,23 @@ describe("OrthoVoice 2.0 Architecture, 17 Controllers, Coreference, & Three.js S
     expect(events).toContainEqual(["fibula", false]);
 
     spySess.mockRestore();
+    spyTurn.mockRestore();
+  });
+
+  it("keeps recognized commands on the deterministic fast lane instead of asking Gemini to reinterpret them", async () => {
+    const spyTurn = vi.spyOn(api, "sendGeminiVoiceTurn");
+    const events = [];
+    workspaceContext.registerHandlers("XRay3D", {
+      setViewPreset: (preset) => events.push(preset),
+    });
+    const ctrl = new OrthoVoice2Controller();
+    ctrl.transport = "gemini_direct";
+    ctrl.speakFeedback = false;
+
+    await ctrl.executeText("show AP view and explain something unrelated");
+
+    expect(events).toContain("ap");
+    expect(spyTurn).not.toHaveBeenCalled();
     spyTurn.mockRestore();
   });
 

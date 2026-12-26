@@ -46,10 +46,16 @@ export default function ReportModal({ report, onClose }) {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: 13 }}>
           <div style={{ background: "#f8fafc", padding: 12, borderRadius: 10, border: "1px solid #e2e8f0" }}>
-            <div style={{ fontWeight: 700, marginBottom: 6 }}>1. Study Details & 3D Estimation</div>
+            <div style={{ fontWeight: 700, marginBottom: 6 }}>1. Study Details, Safety Gate & 3D Estimation</div>
             <div>
               Study UID: <code>{report.study_details?.study_uid || "—"}</code> · QC: <strong>{report.study_details?.quality_status || "—"}</strong> · Calibration: {report.study_details?.calibration_mm_per_px || "—"} mm/px ({report.study_details?.calibration_source || "Manual default"})
             </div>
+            {report.safety_and_hardware && (
+              <div style={{ marginTop: 4, fontSize: 12, color: report.safety_and_hardware.hardware_suspected || !report.safety_and_hardware.laterality_match ? "#b45309" : "#0f766e" }}>
+                <strong>Laterality Safety Gate (OI-SAFETY-001):</strong> {report.safety_and_hardware.laterality_status} ·{" "}
+                <strong>Hardware Screen (OI-HARDWARE-001):</strong> {report.safety_and_hardware.hardware_suspected ? "Suspected metal/artifact" : "Clear"}
+              </div>
+            )}
             <div style={{ marginTop: 4 }}>
               Model: <strong>{report.reconstruction?.model_id}@{report.reconstruction?.model_version}</strong> (<strong>Result v{report.reconstruction?.result_version || 1}</strong>{report.reconstruction?.result_updated_at ? ` · ${new Date(report.reconstruction.result_updated_at).toLocaleString()}` : ""}) · Uncertainty: <strong>{report.reconstruction?.uncertainty_tier || "Moderate"}</strong> ({report.reconstruction?.uncertainty_reason}) · Reprojection Error: {report.reconstruction?.reprojection_error_mm ?? "—"} mm
             </div>
@@ -60,6 +66,27 @@ export default function ReportModal({ report, onClose }) {
               </div>
             )}
           </div>
+
+          {report.findings_separation && (
+            <div className="grid-2" style={{ gap: 10 }}>
+              <div style={{ background: "#eff6ff", padding: 10, borderRadius: 10, border: "1px solid #bfdbfe" }}>
+                <div style={{ fontWeight: 700, color: "#1e40af", marginBottom: 4 }}>AI-Generated Findings (Unverified Baseline)</div>
+                <div style={{ fontSize: 12, color: "#1e3a8a" }}>
+                  • Baseline AI landmarks untouched: {report.findings_separation.ai_generated_findings?.unmodified_ai_landmarks_count ?? 0}<br />
+                  • Mesh-derived metrics: {(report.findings_separation.ai_generated_findings?.measurements_from_mesh || []).join(", ") || "—"}<br />
+                  • Model Uncertainty: {report.findings_separation.ai_generated_findings?.uncertainty_tier || "—"}
+                </div>
+              </div>
+              <div style={{ background: "#f0fdf4", padding: 10, borderRadius: 10, border: "1px solid #bbf7d0" }}>
+                <div style={{ fontWeight: 700, color: "#166534", marginBottom: 4 }}>Clinician-Confirmed Findings</div>
+                <div style={{ fontSize: 12, color: "#14532d" }}>
+                  • Case Reviewed: {report.findings_separation.clinician_confirmed_findings?.case_reviewed ? "Yes" : "Pending"}<br />
+                  • Clinician-edited landmarks: {(report.findings_separation.clinician_confirmed_findings?.clinician_edited_landmarks || []).length}<br />
+                  • Reviewed Plans: {(report.findings_separation.clinician_confirmed_findings?.reviewed_surgical_plans || []).join(", ") || "None confirmed yet"}
+                </div>
+              </div>
+            </div>
+          )}
 
           <div style={{ background: "#f8fafc", padding: 12, borderRadius: 10, border: "1px solid #e2e8f0" }}>
             <div style={{ fontWeight: 700, marginBottom: 6 }}>2. Anatomical Measurements (OI-GEO-001)</div>
@@ -100,6 +127,17 @@ export default function ReportModal({ report, onClose }) {
               </div>
             ))}
           </div>
+
+          {(report.plan_alternatives || []).length > 0 && (
+            <div style={{ background: "#f8fafc", padding: 12, borderRadius: 10, border: "1px solid #e2e8f0" }}>
+              <div style={{ fontWeight: 700, marginBottom: 6 }}>3b. Surgical Planning Alternatives (OI-PLANNER-001)</div>
+              {report.plan_alternatives.slice(0, 3).map((pl, idx) => (
+                <div key={idx} style={{ fontSize: 12, padding: "4px 0", borderBottom: "1px solid #e2e8f0" }}>
+                  <strong>{pl.plan_label} (v{pl.plan_version})</strong> · {pl.alignment_philosophy} · Predicted HKA: {pl.predicted_postop_hka_deg}° · Status: <strong>{pl.reviewer_status}</strong> {pl.approved_by ? `by ${pl.approved_by}` : ""}
+                </div>
+              ))}
+            </div>
+          )}
 
           <div style={{ background: "#f8fafc", padding: 12, borderRadius: 10, border: "1px solid #e2e8f0" }}>
             <div style={{ fontWeight: 700, marginBottom: 6 }}>4. Movement & Recovery Research Summary (Synthetic Demo Cohort)</div>

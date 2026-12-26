@@ -34,13 +34,32 @@ export default function RecoveryTrends({ subjectId, subjectMeta }) {
   const [newWeek, setNewWeek] = useState(10);
   const [newBend, setNewBend] = useState(122);
   const [msg, setMsg] = useState("");
+  const [followup, setFollowup] = useState(null);
+  const [showAddVisit, setShowAddVisit] = useState(false);
+  const [visitForm, setVisitForm] = useState({
+    visit_label: "Month 6 Follow-up",
+    postop_week: 24,
+    alpha_deg: 95.0,
+    beta_deg: 90.0,
+    gamma_deg: 3.3,
+    delta_deg: 86.9,
+    migration_mm: 0.25,
+    poly_jsw_mm: 5.25,
+    rom_deg: 126,
+    koos_score: 84,
+    oks_score: 42,
+  });
 
   const loadTrends = async () => {
     if (!subjectId) return;
     setLoading(true);
     try {
-      const data = await api.getRecoveryTrends(subjectId);
+      const [data, fu] = await Promise.all([
+        api.getRecoveryTrends(subjectId),
+        api.getFollowupTimeline(subjectId).catch(() => null),
+      ]);
       setTrends(data);
+      setFollowup(fu);
     } finally {
       setLoading(false);
     }
@@ -402,6 +421,99 @@ export default function RecoveryTrends({ subjectId, subjectMeta }) {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* OI-FOLLOWUP-001: Longitudinal Post-Op Implant & ROM Monitor */}
+      <section className="card">
+        <div className="card-header">
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <h2 className="card-title">Longitudinal Implant & Follow-up Monitor (OI-FOLLOWUP-001)</h2>
+              <SyntheticDataBadge label="Clinician Review Required · No Auto-Diagnosis" />
+            </div>
+            <p className="card-subtitle">
+              Serial radiographic component angles (alpha, beta, gamma, delta), proxy migration/wear deltas, ROM, and KOOS/OKS PROMs.
+            </p>
+          </div>
+          <button className="btn btn-secondary btn-sm" onClick={() => setShowAddVisit((v) => !v)}>
+            <Plus size={14} /> Log Post-Op Visit
+          </button>
+        </div>
+
+        {showAddVisit && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await api.createFollowupVisit({ subject_id: subjectId, ...visitForm });
+              const fu = await api.getFollowupTimeline(subjectId);
+              setFollowup(fu);
+              setShowAddVisit(false);
+              setMsg(`Recorded follow-up visit "${visitForm.visit_label}" (Week ${visitForm.postop_week}).`);
+            }}
+            className="grid-3"
+            style={{ gap: 10, marginBottom: 14, padding: 12, background: "#f8fafc", borderRadius: 10, border: "1px solid #e2e8f0" }}
+          >
+            <div>
+              <label className="form-label">Visit Label</label>
+              <input className="form-control" value={visitForm.visit_label} onChange={(e) => setVisitForm((s) => ({ ...s, visit_label: e.target.value }))} required />
+            </div>
+            <div>
+              <label className="form-label">Post-Op Week</label>
+              <input type="number" className="form-control" value={visitForm.postop_week} onChange={(e) => setVisitForm((s) => ({ ...s, postop_week: Number(e.target.value) }))} min={1} max={520} />
+            </div>
+            <div>
+              <label className="form-label">Flexion ROM (°)</label>
+              <input type="number" className="form-control" value={visitForm.rom_deg} onChange={(e) => setVisitForm((s) => ({ ...s, rom_deg: Number(e.target.value) }))} min={20} max={145} />
+            </div>
+            <div>
+              <label className="form-label">Poly JSW (mm)</label>
+              <input type="number" step="0.05" className="form-control" value={visitForm.poly_jsw_mm} onChange={(e) => setVisitForm((s) => ({ ...s, poly_jsw_mm: Number(e.target.value) }))} />
+            </div>
+            <div>
+              <label className="form-label">KOOS (0–100)</label>
+              <input type="number" className="form-control" value={visitForm.koos_score} onChange={(e) => setVisitForm((s) => ({ ...s, koos_score: Number(e.target.value) }))} min={0} max={100} />
+            </div>
+            <div style={{ display: "flex", alignItems: "end" }}>
+              <button type="submit" className="btn btn-primary btn-sm">Save Follow-Up</button>
+            </div>
+          </form>
+        )}
+
+        {(followup?.comparability_warnings || []).length > 0 && (
+          <div style={{ fontSize: 12, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", padding: "8px 12px", borderRadius: 8, marginBottom: 12 }}>
+            {followup.comparability_warnings[0]}
+          </div>
+        )}
+
+        <div className="data-table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Visit</th>
+                <th>Component Angles (α / β / γ / δ)</th>
+                <th>Proxy Migration</th>
+                <th>Wear Proxy (ΔJSW)</th>
+                <th>ROM</th>
+                <th>KOOS / OKS</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(followup?.timeline || []).map((v, idx) => (
+                <tr key={v.id || idx}>
+                  <td><strong>{v.visit_label}</strong> (Wk {v.postop_week})</td>
+                  <td style={{ fontSize: 12 }}>
+                    {v.component_angles.alpha_coronal_femoral_deg}° / {v.component_angles.beta_coronal_tibial_deg}° /{" "}
+                    {v.component_angles.gamma_sagittal_femoral_deg}° / {v.component_angles.delta_sagittal_tibial_deg}°
+                  </td>
+                  <td>{v.delta_from_baseline.migration_mm} mm</td>
+                  <td>{v.delta_from_baseline.poly_wear_proxy_mm} mm</td>
+                  <td><strong>{v.rom_deg}°</strong></td>
+                  <td>{v.proms.koos_score ?? "—"} / {v.proms.oks_score ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </>

@@ -30,6 +30,8 @@ export default function ImplantSizing({ subjectId, onRefreshSubjects }) {
   const [selected, setSelected] = useState(null);
   const [notes, setNotes] = useState("");
   const [amendmentReason, setAmendmentReason] = useState("");
+  const [coverage, setCoverage] = useState(null);
+  const [rotationDeg, setRotationDeg] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState("");
@@ -71,6 +73,16 @@ export default function ImplantSizing({ subjectId, onRefreshSubjects }) {
       setSelected(first);
       setNotes(first?.reviewer_notes || "");
       setAmendmentReason("");
+      try {
+        const cov = await api.computeImplantCoverage({
+          subject_id: subjectId,
+          component_id: first?.id || null,
+          component_rotation_deg: rotationDeg,
+        });
+        setCoverage(cov);
+      } catch {
+        setCoverage(null);
+      }
     } catch (err) {
       setErrorMsg(err.message || "Unable to compute implant matches.");
     } finally {
@@ -505,6 +517,72 @@ export default function ImplantSizing({ subjectId, onRefreshSubjects }) {
           )}
         </section>
       </div>
+
+      {/* OI-IMPLANT+: 3D Overhang & Coverage Evaluation */}
+      {coverage && (
+        <section className="card">
+          <div className="card-header">
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <h3 className="card-title">3D Overhang & Coverage Estimate (OI-IMPLANT+)</h3>
+                <SyntheticDataBadge label="Geometric Estimate" />
+              </div>
+              <p className="card-subtitle">
+                Evaluates femoral/tibial ML coverage, mediolateral overhang, and AP notching margin under component rotation.
+              </p>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{ fontSize: 12.5, fontWeight: 600 }}>Axial Rotation: {rotationDeg}°</span>
+              <input
+                type="range"
+                min={-5}
+                max={5}
+                step={0.5}
+                value={rotationDeg}
+                onChange={async (e) => {
+                  const rot = Number(e.target.value);
+                  setRotationDeg(rot);
+                  try {
+                    const cov = await api.computeImplantCoverage({
+                      subject_id: subjectId,
+                      component_id: selected?.id || null,
+                      component_rotation_deg: rot,
+                    });
+                    setCoverage(cov);
+                  } catch {
+                    // ignore
+                  }
+                }}
+              />
+            </div>
+          </div>
+          <div className="kpi-grid">
+            <div style={{ padding: 12, borderRadius: 10, background: "#f8fafc" }}>
+              <div style={{ fontSize: 11.5, color: "#64748b" }}>Femoral ML Coverage</div>
+              <strong style={{ fontSize: 20 }}>{coverage.femoral_coverage_pct}%</strong>
+            </div>
+            <div style={{ padding: 12, borderRadius: 10, background: "#f8fafc" }}>
+              <div style={{ fontSize: 11.5, color: "#64748b" }}>Tibial ML Coverage</div>
+              <strong style={{ fontSize: 20 }}>{coverage.tibial_coverage_pct}%</strong>
+            </div>
+            <div style={{ padding: 12, borderRadius: 10, background: "#f8fafc" }}>
+              <div style={{ fontSize: 11.5, color: "#64748b" }}>Medial / Lateral Overhang</div>
+              <strong style={{ fontSize: 18 }}>
+                {coverage.medial_overhang_mm} / {coverage.lateral_overhang_mm} mm
+              </strong>
+            </div>
+            <div style={{ padding: 12, borderRadius: 10, background: "#f8fafc" }}>
+              <div style={{ fontSize: 11.5, color: "#64748b" }}>Anterior Notching Margin</div>
+              <strong style={{ fontSize: 20 }}>{coverage.anterior_notching_risk_mm} mm</strong>
+            </div>
+          </div>
+          {(coverage.warnings || []).length > 0 && (
+            <div className="badge badge-amber" style={{ marginTop: 10, padding: "6px 12px" }}>
+              {coverage.warnings.join(" · ")}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Audit History */}
       {history.length > 0 && (

@@ -154,7 +154,12 @@ export default function RadiographPanel({
   const hasMarker =
     calSource.toLowerCase().includes("dicom") ||
     (calSource.toLowerCase().includes("marker") && !calSource.toLowerCase().includes("no "));
-  const filterStr = compareOrig ? "none" : `contrast(${contrast ? 1.35 : 1.0}) invert(${invert ? 1 : 0})`;
+  const wlCon = wlWindow ? Math.max(0.4, wlWindow / 800) : 1.0;
+  const wlBri = Math.max(0.4, 1 + (wlLevel || 0) / 500);
+  const effectiveContrast = contrast ? wlCon * 1.35 : wlCon;
+  const filterStr = compareOrig
+    ? "none"
+    : `contrast(${effectiveContrast.toFixed(2)}) brightness(${wlBri.toFixed(2)}) invert(${invert ? 1 : 0})`;
 
   const warnings = recon?.quality_warnings || [];
   const qcStatus = (recon?.quality_status || "").toLowerCase();

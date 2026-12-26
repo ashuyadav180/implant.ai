@@ -50,6 +50,7 @@ export default function LandmarkTable({
 }) {
   const landmarks = recon?.landmarks || [];
   const [inlineDrafts, setInlineDrafts] = useState({}); // { [id]: { x, y, z } }
+  const [landmarkNote, setLandmarkNote] = useState("");
   const hideAiBaseline = reviewFirstActive && !aiRevealed;
 
   const selectedLm = useMemo(
@@ -81,10 +82,8 @@ export default function LandmarkTable({
     };
     const next = { ...base, [axis]: +(base[axis] + deltaMm).toFixed(1) };
     setEditCoords({ x: String(next.x), y: String(next.y), z: String(next.z) });
-    if (!amendmentReason?.trim()) {
-      setAmendmentReason(`Inspector ${deltaMm >= 0 ? "+" : ""}${deltaMm.toFixed(1)} mm ${axis.toUpperCase()} nudge`);
-    }
-    onQuickSaveCoords?.(selectedLm, next, amendmentReason || `Nudge ${axis.toUpperCase()} ${deltaMm} mm`);
+    const note = landmarkNote.trim() || `Inspector ${deltaMm >= 0 ? "+" : ""}${deltaMm.toFixed(1)} mm ${axis.toUpperCase()} nudge`;
+    onQuickSaveCoords?.(selectedLm, next, note);
   };
 
   const handleResetToAi = () => {
@@ -296,15 +295,18 @@ export default function LandmarkTable({
               <input
                 className="form-control"
                 style={{ padding: "5px 8px", fontSize: 11.5 }}
-                placeholder="Optional note / amendment reason..."
-                value={amendmentReason}
-                onChange={(e) => setAmendmentReason(e.target.value)}
+                placeholder="Optional landmark edit note..."
+                value={landmarkNote}
+                onChange={(e) => setLandmarkNote(e.target.value)}
               />
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
                 disabled={saving}
-                onClick={() => onSaveLandmark?.(selectedLm)}
+                onClick={() => {
+                  onQuickSaveCoords?.(selectedLm, editCoords, landmarkNote.trim() || "Inspector coordinate edit");
+                  setLandmarkNote("");
+                }}
               >
                 {saving ? "Saving..." : "Save Landmark Coordinates"}
               </button>

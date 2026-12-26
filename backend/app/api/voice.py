@@ -30,6 +30,36 @@ logger = logging.getLogger("orthointelligence.voice")
 
 router = APIRouter(prefix="/api/voice", tags=["voice"])
 
+GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
+
+
+def _gemini_model_id(model: str) -> str:
+    """Accept either Gemini's short model id or the `models/...` list-model id."""
+    return (model or "").strip().removeprefix("models/")
+
+
+def _gemini_candidate_models(configured_model: str) -> list[str]:
+    """Return distinct current model ids, with the configured model always first."""
+    candidates = [_gemini_model_id(configured_model), "gemini-3.1-flash-lite", "gemini-flash-lite-latest"]
+    return list(dict.fromkeys(model for model in candidates if model))
+
+
+def _gemini_error_detail(resp: httpx.Response, model: str) -> str:
+    """Return a concise, safe provider message that is useful in the voice HUD."""
+    message = ""
+    try:
+        message = str((resp.json().get("error") or {}).get("message") or "")
+    except (ValueError, AttributeError):
+        pass
+    message = " ".join(message.split())[:220]
+    if resp.status_code in (401, 403):
+        return "Gemini rejected the API key or its project permissions. Check the key and Generative Language API access."
+    if resp.status_code == 404:
+        return f"Gemini model '{model}' is unavailable for this API key. Set GEMINI_VOICE_MODEL to a model enabled for this project."
+    if resp.status_code == 429:
+        return "Gemini rate limit reached. Please wait briefly and try again."
+    return f"Gemini request failed (HTTP {resp.status_code})" + (f": {message}" if message else ".")
+
 ALLOWED_BACKEND_ACTIONS = {
     "save_cut_preview": {"class": "B", "roles": ["doctor", "admin"], "requires_confirm": True},
     "update_calibration": {"class": "B", "roles": ["doctor"], "requires_confirm": True},
@@ -480,10 +510,12 @@ def run_gemini_voice_turn(
     )
 
     decls = []
+    allowed_tool_names = set()
     for t in (payload.tools or [])[:64]:
         name = t.get("name")
         if not name:
             continue
+        allowed_tool_names.add(name)
         decls.append(
             {
                 "name": name,
@@ -510,30 +542,32 @@ def run_gemini_voice_turn(
     body = {
         "systemInstruction": {"parts": [{"text": system_text}]},
         "contents": contents,
-        "tools": [{"functionDeclarations": decls}] if decls else [],
         "generationConfig": {
             "thinkingConfig": {"thinkingLevel": "minimal"},
             "temperature": 0.1,
             "maxOutputTokens": 256,
         },
     }
+    # An empty tools array is not accepted by every Gemini model revision.
+    if decls:
+        body["tools"] = [{"functionDeclarations": decls}]
 
     t0 = datetime.now(timezone.utc)
-    candidate_models = [settings.gemini_voice_model]
-    for fb_m in ("gemini-3.1-flash-lite", "gemini-flash-lite-latest"):
-        if fb_m not in candidate_models:
-            candidate_models.append(fb_m)
+    candidate_models = _gemini_candidate_models(settings.gemini_voice_model)
 
     resp = None
     used_model = settings.gemini_voice_model
     last_exc = None
-    with httpx.Client(timeout=12.0) as client:
+    # Voice interaction should fail fast rather than hold the UI for several
+    # sequential provider timeouts. A 404 is also retried: projects can have a
+    # valid key but not entitlement to the configured model version.
+    with httpx.Client(timeout=httpx.Timeout(7.0, connect=3.0)) as client:
         for mdl in candidate_models:
             used_model = mdl
             req_body = dict(body)
             if "3.5" not in mdl:
                 req_body["generationConfig"] = {"temperature": 0.1, "maxOutputTokens": 180}
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent"
+            url = f"{GEMINI_API_BASE}/models/{mdl}:generateContent"
             try:
                 r = client.post(
                     url,
@@ -543,7 +577,7 @@ def run_gemini_voice_turn(
                 resp = r
                 if r.status_code < 400:
                     break
-                if r.status_code not in (429, 500, 502, 503, 504):
+                if r.status_code not in (404, 429, 500, 502, 503, 504):
                     break
                 logger.warning("Gemini model %s transient HTTP %s; failing over", mdl, r.status_code)
             except Exception as exc:
@@ -556,15 +590,21 @@ def run_gemini_voice_turn(
     latency_ms = round((datetime.now(timezone.utc) - t0).total_seconds() * 1000.0, 1)
     if resp.status_code >= 400:
         logger.warning("Gemini API error (%s) on %s: %s", resp.status_code, used_model, resp.text[:250])
-        raise HTTPException(status_code=502, detail=f"Gemini API returned HTTP {resp.status_code}.")
+        raise HTTPException(status_code=502, detail=_gemini_error_detail(resp, used_model))
 
     data = resp.json()
-    cand_parts = (((data.get("candidates") or [{}])[0]).get("content") or {}).get("parts") or []
+    candidate = (data.get("candidates") or [{}])[0]
+    cand_parts = (candidate.get("content") or {}).get("parts") or []
     function_calls = []
     text_chunks = []
     for p in cand_parts:
         if "functionCall" in p:
             fc = p["functionCall"]
+            # The model is advisory only. Never return a hallucinated function
+            # name to the UI executor, even though it independently validates.
+            if fc.get("name") not in allowed_tool_names:
+                logger.warning("Gemini returned undeclared voice tool %r", fc.get("name"))
+                continue
             function_calls.append(
                 {
                     "id": fc.get("id") or f"gm_{uuid.uuid4().hex[:8]}",
@@ -576,6 +616,13 @@ def run_gemini_voice_turn(
             text_chunks.append(p["text"].strip())
 
     spoken_reply = " ".join(text_chunks).strip()
+    if not spoken_reply and not function_calls:
+        finish_reason = candidate.get("finishReason")
+        spoken_reply = (
+            "Gemini could not complete that request. Please rephrase it."
+            if finish_reason
+            else "Gemini returned no actionable response. Please try again."
+        )
     record_audit_log(
         db,
         current_user,
@@ -595,6 +642,7 @@ def run_gemini_voice_turn(
         "model": used_model,
         "function_calls": function_calls,
         "spoken_reply": spoken_reply,
+        "finish_reason": candidate.get("finishReason"),
         "latency_ms": latency_ms,
     }
 
@@ -658,18 +706,26 @@ def plan_voice_actions(
     if provider == "gemini":
         if not settings.gemini_api_key.strip():
             raise HTTPException(status_code=503, detail="GEMINI_API_KEY is not configured on backend.")
-        with httpx.Client(timeout=12.0) as client:
-            resp = client.post(
-                f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_voice_model}:generateContent",
-                headers={"x-goog-api-key": settings.gemini_api_key.strip(), "Content-Type": "application/json"},
-                json={
-                    "systemInstruction": {"parts": [{"text": sys_prompt}]},
-                    "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-                    "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
-                },
-            )
+        resp = None
+        used_model = _gemini_model_id(settings.gemini_voice_model)
+        with httpx.Client(timeout=httpx.Timeout(12.0, connect=3.0)) as client:
+            for model in _gemini_candidate_models(settings.gemini_voice_model):
+                used_model = model
+                resp = client.post(
+                    f"{GEMINI_API_BASE}/models/{model}:generateContent",
+                    headers={"x-goog-api-key": settings.gemini_api_key.strip(), "Content-Type": "application/json"},
+                    json={
+                        "systemInstruction": {"parts": [{"text": sys_prompt}]},
+                        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+                        "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
+                    },
+                )
+                if resp.status_code != 404:
+                    break
+        if resp is None:
+            raise HTTPException(status_code=502, detail="Gemini planner did not return a response.")
         if resp.status_code >= 400:
-            raise HTTPException(status_code=502, detail=f"Gemini planner failed (HTTP {resp.status_code}).")
+            raise HTTPException(status_code=502, detail=_gemini_error_detail(resp, used_model))
         txt = (((resp.json().get("candidates") or [{}])[0]).get("content") or {}).get("parts", [{}])[0].get("text", "{}")
         parsed = json.loads(txt) if txt.strip().startswith("{") else {"steps": []}
         return {"provider": "gemini", "processing_mode": "cloud", "steps": (parsed.get("steps") or [])[:5], "clarification": parsed.get("clarification")}
